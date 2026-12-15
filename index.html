@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="kurologic_ — Estúdio comercial de engenharia digital, experiências 3D WebGL, software sob medida, reparo de hardware e integração de IA via CLI."
+    />
+    <meta name="theme-color" content="#06051a" />
+    <title>kurologic_ — Engenharia Digital &amp; Experiências 3D Futuristas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='15%25' y1='85%25' x2='85%25' y2='15%25'%3E%3Cstop offset='0%25' stop-color='%232e6bff'/%3E%3Cstop offset='50%25' stop-color='%237c5cff'/%3E%3Cstop offset='100%25' stop-color='%23b185ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='31' fill='%2306051a' stroke='%236d5bff' stroke-opacity='0.45' stroke-width='2'/%3E%3Cg fill='url(%23g)'%3E%3Cpolygon points='14,10 27,24 21,35 12,21'/%3E%3Cpolygon points='50,10 37,24 43,35 52,21'/%3E%3Cpolygon points='23.5,28 30.5,34.5 29.5,42 22.5,36.5'/%3E%3Cpolygon points='40.5,28 33.5,34.5 34.5,42 41.5,36.5'/%3E%3Cpolygon points='18.5,38 29,45 30.8,56 21,46'/%3E%3Cpolygon points='45.5,38 35,45 33.2,56 43,46'/%3E%3C/g%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+
+    <!-- Background architectural grid -->
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-radial" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="site-header" id="topo">
+      <div class="container header-inner">
+        <a href="#topo" class="brand" aria-label="kurologic_ — Voltar ao início">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="kuro-wolf-logo" width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <defs>
+                <linearGradient id="kuroWolfGrad" x1="15%" y1="88%" x2="88%" y2="12%">
+                  <stop offset="0%" stop-color="#2E6BFF" />
+                  <stop offset="52%" stop-color="#7C5CFF" />
+                  <stop offset="100%" stop-color="#B388FF" />
+                </linearGradient>
+              </defs>
+              <circle cx="16" cy="16" r="15" fill="#07061C" stroke="url(#kuroWolfGrad)" stroke-opacity="0.45" stroke-width="1.2" />
+              <g fill="url(#kuroWolfGrad)">
+                <polygon points="7,5 13.5,12 10.5,17.5 6,10.5" />
+                <polygon points="25,5 18.5,12 21.5,17.5 26,10.5" />
+                <polygon points="11.8,14 15.2,17.2 14.7,21 11.2,18.2" />
+                <polygon points="20.2,14 16.8,17.2 17.3,21 20.8,18.2" />
+                <polygon points="9.2,19 14.5,22.5 15.4,28 10.5,23" />
+                <polygon points="22.8,19 17.5,22.5 16.6,28 21.5,23" />
+              </g>
+            </svg>
+          </span>
+          <span class="brand-wordmark">kurologic<span class="brand-cursor" aria-hidden="true">_</span></span>
+        </a>
+
+        <nav class="main-nav" aria-label="Navegação principal">
+          <ul class="nav-list">
+            <li><a href="#solucoes">Serviços</a></li>
+            <li><a href="#portfolio">Portfólio</a></li>
+            <li><a href="#assistencia">Assistência</a></li>
+            <li><a href="#processo">Processo</a></li>
+            <li><a href="#contato">Contato</a></li>
+          </ul>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="btn-ghost btn-3d-toggle"
+            id="toggle-3d-btn"
+            aria-pressed="true"
+            title="Alternar renderização 3D WebGL"
+          >
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="btn-3d-label">3D Ativo</span>
+          </button>
+          <a href="#contato" class="btn-primary btn-sm">Iniciar Projeto</a>
+          <button
+            type="button"
+            class="menu-toggle"
+            id="menu-toggle"
+            aria-label="Abrir menu de navegação"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <span class="menu-bar"></span>
+            <span class="menu-bar"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div class="mobile-nav" id="mobile-nav" hidden>
+        <nav aria-label="Navegação móvel">
+          <ul class="mobile-nav-list">
+            <li><a href="#solucoes">Serviços</a></li>
+            <li><a href="#portfolio">Portfólio</a></li>
+            <li><a href="#assistencia">Assistência</a></li>
+            <li><a href="#processo">Processo</a></li>
+            <li><a href="#contato" class="btn-primary">Iniciar Projeto</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="conteudo-principal">
+      <!-- HERO SECTION -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container hero-grid">
+          <div class="hero-content">
+            <div class="eyebrow">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span>KUROLOGIC_ STUDIO // SOFTWARE &amp; HARDWARE</span>
+            </div>
+
+            <h1 id="hero-title" class="hero-title">
+              Software e hardware <span class="text-gradient">resolvidos</span> com precisão de engenharia.
+            </h1>
+
+            <p class="hero-description">
+              Desenvolvemos software sob medida, consertamos hardware e criamos sites e experiências 3D, além de integrar IAs via CLI.
+            </p>
+
+            <div class="hero-ctas">
+              <a href="#contato" class="btn-primary">
+                <span>Solicitar Proposta</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+              <a href="#portfolio" class="btn-secondary">Ver Portfólio</a>
+            </div>
+
+            <dl class="hero-metrics" aria-label="Indicadores de performance kurologic_">
+              <div class="metric-item">
+                <dt>Frame Budget</dt>
+                <dd><span data-counter="60">60</span> FPS</dd>
+              </div>
+              <div class="metric-item">
+                <dt>Entregas Comerciais</dt>
+                <dd>+<span data-counter="48">48</span></dd>
+              </div>
+              <div class="metric-item">
+                <dt>Conversão Média</dt>
+                <dd>+<span data-counter="37">37</span>%</dd>
+              </div>
+              <div class="metric-item">
+                <dt>Uptime &amp; SLA</dt>
+                <dd>99.98%</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- 3D Interactive Stage + 2D SVG/CSS Fallback -->
+          <div class="hero-stage" id="hero-stage" data-render-mode="fallback">
+            <div class="stage-frame">
+              <canvas
+                id="kuro-canvas"
+                class="kuro-canvas"
+                aria-label="Escultura 3D interativa kurologic_: arraste para rotacionar o núcleo geométrico"
+                role="img"
+              ></canvas>
+
+              <!-- 2D Vector Fallback (always crisp when WebGL is disabled/unavailable or reduced motion) -->
+              <div class="stage-fallback" id="stage-fallback" aria-hidden="true">
+                <svg class="fallback-core" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.34" />
+                      <stop offset="55%" stop-color="#3B6BFF" stop-opacity="0.14" />
+                      <stop offset="100%" stop-color="#06051a" stop-opacity="0" />
+                    </radialGradient>
+                    <linearGradient id="hexStroke" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#3B6BFF" />
+                      <stop offset="50%" stop-color="#7C5CFF" />
+                      <stop offset="100%" stop-color="#B388FF" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="210" cy="210" r="185" fill="url(#coreGlow)" />
+                  <circle class="orbit-ring orbit-outer" cx="210" cy="210" r="160" stroke="#A78BFA" stroke-opacity="0.25" stroke-dasharray="6 10" />
+                  <ellipse class="orbit-ring orbit-tilt" cx="210" cy="210" rx="145" ry="62" transform="rotate(-24 210 210)" stroke="url(#hexStroke)" stroke-opacity="0.6" stroke-width="1.4" />
+                  <ellipse class="orbit-ring orbit-tilt-rev" cx="210" cy="210" rx="145" ry="62" transform="rotate(34 210 210)" stroke="#F4F7FB" stroke-opacity="0.22" stroke-width="1" />
+                  <polygon class="core-poly" points="210,92 312,151 312,269 210,328 108,269 108,151" fill="#0B0A24" fill-opacity="0.9" stroke="url(#hexStroke)" stroke-width="2" />
+                  <polygon points="210,126 282,168 282,252 210,294 138,252 138,168" fill="none" stroke="#A78BFA" stroke-opacity="0.45" stroke-width="1.2" />
+                  <line x1="210" y1="92" x2="210" y2="328" stroke="#A78BFA" stroke-opacity="0.16" />
+                  <line x1="108" y1="151" x2="312" y2="269" stroke="#A78BFA" stroke-opacity="0.16" />
+                  <line x1="312" y1="151" x2="108" y2="269" stroke="#A78BFA" stroke-opacity="0.16" />
+                  <circle cx="210" cy="210" r="16" fill="url(#hexStroke)" fill-opacity="0.94" />
+                  <circle cx="312" cy="151" r="4" fill="#A78BFA" />
+                  <circle cx="108" cy="269" r="4" fill="#7C5CFF" />
+                  <circle cx="210" cy="92" r="4" fill="#3B6BFF" />
+                </svg>
+              </div>
+
+              <!-- Stage Telemetry HUD -->
+              <div class="stage-hud-top">
+                <span class="hud-chip" id="scene-status-badge">MODO: FALLBACK 2D</span>
+                <span class="hud-coords" id="scene-coords" aria-hidden="true">X:00.0 // Y:00.0</span>
+              </div>
+
+              <div class="stage-hud-bottom">
+                <div class="core-modes" role="group" aria-label="Selecionar modo da escultura 3D">
+                  <button type="button" class="mode-pill is-active" data-scene-mode="neural" aria-pressed="true">
+                    Núcleo
+                  </button>
+                  <button type="button" class="mode-pill" data-scene-mode="lattice" aria-pressed="false">
+                    Malha
+                  </button>
+                  <button type="button" class="mode-pill" data-scene-mode="quantum" aria-pressed="false">
+                    Quântico
+                  </button>
+                </div>
+                <span class="hud-hint">Arraste ou mova o cursor</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SOLUTIONS SECTION -->
+      <section class="section" id="solucoes" aria-labelledby="solucoes-title">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-tag">KUROLOGIC — SERVIÇOS</span>
+            <h2 id="solucoes-title" class="section-title">Software e hardware, do código à bancada</h2>
+            <p class="section-subtitle">
+              Desenvolvemos sistemas sob medida, consertamos equipamentos e entregamos soluções digitais com acabamento futurista.
+            </p>
+          </div>
+
+          <div class="bento-grid">
+            <article class="card tilt-card" data-tilt>
+              <div class="card-index">01</div>
+              <div class="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M8 8L3 12L8 16M16 8L21 12L16 16M14 5L10 19" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <h3>Desenvolvimento de Software</h3>
+              <p>
+                Aplicativos desktop, web e automações sob medida, do protótipo à entrega, com código limpo, testado e documentado.
+              </p>
+              <ul class="card-tags">
+                <li>Sob Medida</li>
+                <li>Web & Desktop</li>
+                <li>Testes</li>
+              </ul>
+            </article>
+
+            <article class="card tilt-card" data-tilt>
+              <div class="card-index">02</div>
+              <div class="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <rect x="7" y="7" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.7" /><path d="M10 3V7M14 3V7M10 17V21M14 17V21M3 10H7M3 14H7M17 10H21M17 14H21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h3>Reparo de Hardware</h3>
+              <p>
+                Diagnóstico e conserto de notebooks, desktops e periféricos: troca de componentes, limpeza técnica e upgrades de desempenho.
+              </p>
+              <ul class="card-tags">
+                <li>Notebooks & PCs</li>
+                <li>Diagnóstico</li>
+                <li>Upgrades</li>
+              </ul>
+            </article>
+
+            <article class="card tilt-card" data-tilt>
+              <div class="card-index">03</div>
+              <div class="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" stroke="currentColor" stroke-width="1.7" /><path d="M12 22V12M12 12L21 7M12 12L3 7" stroke="currentColor" stroke-width="1.7" />
+                </svg>
+              </div>
+              <h3>Sites &amp; Web 3D</h3>
+              <p>
+                Sites comerciais rápidos e vitrines interativas com Three.js, com fallback 2D garantido para mobile e desktop.
+              </p>
+              <ul class="card-tags">
+                <li>Three.js</li>
+                <li>Core Web Vitals</li>
+                <li>SEO Técnico</li>
+              </ul>
+            </article>
+
+            <article class="card tilt-card" data-tilt>
+              <div class="card-index">04</div>
+              <div class="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <circle cx="6" cy="12" r="2.5" stroke="currentColor" stroke-width="1.7" /><circle cx="18" cy="6" r="2.5" stroke="currentColor" stroke-width="1.7" /><circle cx="18" cy="18" r="2.5" stroke="currentColor" stroke-width="1.7" /><path d="M8.3 11L15.7 7M8.3 13L15.7 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h3>Integração de IA via CLI</h3>
+              <p>
+                Fluxos em que várias IAs trabalham juntas pela linha de comando, com papéis definidos e revisão entre agentes.
+              </p>
+              <ul class="card-tags">
+                <li>Multi-IA</li>
+                <li>CLI</li>
+                <li>Automação</li>
+              </ul>
+            </article>
+
+            <article class="card tilt-card" data-tilt>
+              <div class="card-index">05</div>
+              <div class="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7" /><path d="M12 2V5M12 19V22M2 12H5M19 12H22M4.93 4.93L7.05 7.05M16.95 16.95L19.07 19.07M19.07 4.93L16.95 7.05M7.05 16.95L4.93 19.07" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h3>Design Systems &amp; Interfaces</h3>
+              <p>
+                Tokens escaláveis, componentes acessíveis (WCAG AA) e microinterações precisas para equipes de produto.
+              </p>
+              <ul class="card-tags">
+                <li>Design Tokens</li>
+                <li>WCAG AA</li>
+                <li>Microinterações</li>
+              </ul>
+            </article>
+
+            <article class="card tilt-card" data-tilt>
+              <div class="card-index">06</div>
+              <div class="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <h3>Suporte &amp; Manutenção</h3>
+              <p>
+                Instalação, configuração, manutenção preventiva e suporte técnico contínuo para software e equipamentos.
+              </p>
+              <ul class="card-tags">
+                <li>Instalação</li>
+                <li>Preventiva</li>
+                <li>Suporte</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- PORTFOLIO / CASES SECTION -->
+      <section class="section section-alt" id="portfolio" aria-labelledby="portfolio-title">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-tag">KUROLOGIC — PORTFÓLIO</span>
+            <h2 id="portfolio-title" class="section-title">Projeto em destaque</h2>
+            <p class="section-subtitle">
+              Nosso sistema autoral em operação — orquestração de múltiplas IAs trabalhando juntas via linha de comando.
+            </p>
+          </div>
+
+          <div class="cases-grid cases-grid-single" id="cases-grid">
+            <article class="case-card" data-category="ai">
+              <div class="case-visual case-visual-1" aria-hidden="true">
+                <span class="case-badge">MULTI-IA // CLI</span>
+                <div class="case-wireframe">
+                  <svg class="case-illustration" viewBox="0 0 160 88" fill="none">
+                    <rect x="8" y="14" width="56" height="60" rx="6" fill="#0B0A24" stroke="#A78BFA" stroke-width="2" />
+                    <path d="M18 30L26 38L18 46M32 46H50" stroke="#A78BFA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="100" cy="24" r="9" fill="#0B0A24" stroke="#7C5CFF" stroke-width="2" />
+                    <circle cx="140" cy="44" r="9" fill="#0B0A24" stroke="#3B6BFF" stroke-width="2" />
+                    <circle cx="100" cy="64" r="9" fill="#0B0A24" stroke="#A78BFA" stroke-width="2" />
+                    <path d="M64 44L91 26M64 44L91 62M109 26L131 40M109 62L131 48M100 33V55" stroke="#7C5CFF" stroke-width="1.8" stroke-linecap="round" />
+                  </svg>
+                </div>
+              </div>
+              <div class="case-body">
+                <div class="case-meta">
+                  <span>SISTEMA PRÓPRIO</span>
+                  <span>2026</span>
+                </div>
+                <h3>DevQuarters</h3>
+                <p>
+                  Sistema de integração de IA via CLI que coloca várias inteligências artificiais para trabalhar juntas, cada uma com seu papel, em um fluxo único.
+                </p>
+                <div class="case-footer">
+                  <span class="case-stat">Multi-IA via linha de comando</span>
+                  <button type="button" class="btn-link" data-open-case="devquarters">Detalhes →</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- TECHNICAL ASSISTANCE / HARDWARE -->
+      <section class="section" id="assistencia" aria-labelledby="assistencia-title">
+        <div class="container arch-grid">
+          <div class="arch-copy">
+            <span class="section-tag">KUROLOGIC — ASSISTÊNCIA TÉCNICA</span>
+            <h2 id="assistencia-title" class="section-title">Reparo de hardware com diagnóstico transparente</h2>
+            <p class="section-subtitle">
+              Seu equipamento passa por avaliação, orçamento aprovado por você e testes finais antes da entrega.
+            </p>
+
+            <ul class="arch-list">
+              <li>
+                <strong>Diagnóstico Detalhado:</strong>
+                <span>Testes de bateria, memória, armazenamento, placa e fontes para achar a causa real do defeito.</span>
+              </li>
+              <li>
+                <strong>Conserto e Upgrade:</strong>
+                <span>Troca de telas, teclados, SSDs e memória, limpeza técnica e troca de pasta térmica.</span>
+              </li>
+              <li>
+                <strong>Orçamento Claro:</strong>
+                <span>Você aprova valores e prazos antes de qualquer troca de peça.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="telemetry-panel" aria-label="Etapas do atendimento de hardware">
+            <div class="telemetry-header">
+              <span class="mono">kurologic_ // bancada.tecnica</span>
+              <span class="telemetry-live"><span class="pulse-dot" aria-hidden="true"></span> ATENDIMENTO</span>
+            </div>
+            <div class="telemetry-body">
+              <div class="spec-row"><span>Etapa 01</span><strong>Recebimento e triagem</strong></div>
+              <div class="spec-row"><span>Etapa 02</span><strong>Diagnóstico em bancada</strong></div>
+              <div class="spec-row"><span>Etapa 03</span><strong>Orçamento e aprovação</strong></div>
+              <div class="spec-row"><span>Etapa 04</span><strong>Reparo ou upgrade</strong></div>
+              <div class="spec-row"><span>Etapa 05</span><strong>Testes finais e entrega</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROCESS SECTION -->
+      <section class="section section-alt" id="processo" aria-labelledby="processo-title">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-tag">KUROLOGIC — METODOLOGIA</span>
+            <h2 id="processo-title" class="section-title">Do diagnóstico à entrega em 4 etapas</h2>
+          </div>
+
+          <ol class="process-steps">
+            <li class="process-card">
+              <span class="step-num">01</span>
+              <h3>Diagnóstico &amp; Escopo</h3>
+              <p>Levantamento técnico do problema, objetivos do projeto, prazos e definição transparente do escopo.</p>
+            </li>
+            <li class="process-card">
+              <span class="step-num">02</span>
+              <h3>Prototipagem &amp; Design</h3>
+              <p>Definição de interface, design tokens, fluxos de uso e validação visual com foco em performance.</p>
+            </li>
+            <li class="process-card">
+              <span class="step-num">03</span>
+              <h3>Engenharia &amp; Execução</h3>
+              <p>Desenvolvimento de software modular, automações via CLI, sites 3D ou reparo preciso em bancada.</p>
+            </li>
+            <li class="process-card">
+              <span class="step-num">04</span>
+              <h3>Testes, Entrega &amp; Suporte</h3>
+              <p>Bateria de testes reais, validação multiplataforma, homologação final e acompanhamento pós-entrega.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- COMMERCIAL CTA & CONTACT FORM -->
+      <section class="section" id="contato" aria-labelledby="contato-title">
+        <div class="container contact-grid">
+          <div class="contact-info">
+            <span class="section-tag">KUROLOGIC — INICIAR PROJETO</span>
+            <h2 id="contato-title" class="section-title">Vamos construir o próximo nível da sua presença digital.</h2>
+            <p class="section-subtitle">
+              Conte o que você precisa — software sob medida, integração de IA, site 3D ou reparo de hardware. Respondemos em até 24h úteis com diagnóstico técnico e estimativa de escopo.
+            </p>
+
+            <div class="contact-direct">
+              <div class="direct-item">
+                <span class="direct-label">Canal Comercial</span>
+                <div class="copy-row">
+                  <a href="mailto:contato@kurologic.studio" class="mono">contato@kurologic.studio</a>
+                  <button type="button" class="btn-ghost btn-xs" id="copy-email-btn" data-email="contato@kurologic.studio">
+                    Copiar
+                  </button>
+                </div>
+              </div>
+              <div class="direct-item">
+                <span class="direct-label">Disponibilidade</span>
+                <span class="availability-pill"><span class="pulse-dot" aria-hidden="true"></span> Agenda aberta para Q1/Q2</span>
+              </div>
+            </div>
+          </div>
+
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="nome">Nome completo <span aria-hidden="true">*</span></label>
+                <input id="nome" name="nome" type="text" autocomplete="name" required placeholder="Ex.: Marina Costa" />
+                <span class="field-error" id="erro-nome" role="alert"></span>
+              </div>
+              <div class="field">
+                <label for="email">E-mail corporativo <span aria-hidden="true">*</span></label>
+                <input id="email" name="email" type="email" autocomplete="email" required placeholder="marina@empresa.com" />
+                <span class="field-error" id="erro-email" role="alert"></span>
+              </div>
+            </div>
+
+            <fieldset class="field-fieldset">
+              <legend>Tipo de projeto</legend>
+              <div class="chip-group">
+                <label class="chip-option">
+                  <input type="radio" name="servico" value="Site Comercial 3D" checked />
+                  <span>Site Comercial 3D</span>
+                </label>
+                <label class="chip-option">
+                  <input type="radio" name="servico" value="Software sob medida" />
+                  <span>Software sob medida</span>
+                </label>
+                <label class="chip-option">
+                  <input type="radio" name="servico" value="Integração de IA via CLI" />
+                  <span>Integração de IA via CLI</span>
+                </label>
+                <label class="chip-option">
+                  <input type="radio" name="servico" value="Reparo de hardware" />
+                  <span>Reparo de hardware</span>
+                </label>
+                <label class="chip-option">
+                  <input type="radio" name="servico" value="Design System & Outros" />
+                  <span>Design System &amp; Outros</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label for="mensagem">Briefing e objetivo comercial <span aria-hidden="true">*</span></label>
+              <textarea
+                id="mensagem"
+                name="mensagem"
+                rows="4"
+                required
+                minlength="12"
+                placeholder="Descreva prazo, diferenciais desejados e metas do projeto..."
+              ></textarea>
+              <span class="field-error" id="erro-mensagem" role="alert"></span>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary btn-full">Enviar Briefing Técnico</button>
+              <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <div class="footer-brand-head">
+            <span class="brand-mark" aria-hidden="true">
+              <svg class="kuro-wolf-logo" width="26" height="26" viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="16" r="15" fill="#07061C" stroke="url(#kuroWolfGrad)" stroke-opacity="0.45" stroke-width="1.2" />
+                <g fill="url(#kuroWolfGrad)">
+                  <polygon points="7,5 13.5,12 10.5,17.5 6,10.5" />
+                  <polygon points="25,5 18.5,12 21.5,17.5 26,10.5" />
+                  <polygon points="11.8,14 15.2,17.2 14.7,21 11.2,18.2" />
+                  <polygon points="20.2,14 16.8,17.2 17.3,21 20.8,18.2" />
+                  <polygon points="9.2,19 14.5,22.5 15.4,28 10.5,23" />
+                  <polygon points="22.8,19 17.5,22.5 16.6,28 21.5,23" />
+                </g>
+              </svg>
+            </span>
+            <span class="brand-wordmark">kurologic<span class="brand-cursor" aria-hidden="true">_</span></span>
+          </div>
+          <p>Software sob medida, reparo de hardware e integração de IA via CLI.</p>
+        </div>
+        <nav class="footer-nav" aria-label="Links do rodapé">
+          <a href="#solucoes">Serviços</a>
+          <a href="#portfolio">Portfólio</a>
+          <a href="#assistencia">Assistência</a>
+          <a href="#contato">Contato</a>
+        </nav>
+        <p class="footer-copy mono">© 2026 kurologic_. Todos os direitos reservados.</p>
+      </div>
+    </footer>
+
+    <!-- Accessible Case Details Modal -->
+    <div class="modal-backdrop" id="case-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+      <div class="modal-panel" tabindex="-1">
+        <div class="modal-header">
+          <span class="section-tag" id="modal-tag">CASE STUDY</span>
+          <button type="button" class="modal-close" id="modal-close" aria-label="Fechar detalhes do projeto">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <h3 id="modal-title"></h3>
+        <p id="modal-summary" class="modal-summary"></p>
+        <dl class="modal-specs" id="modal-specs"></dl>
+        <div class="modal-actions">
+          <a href="#contato" class="btn-primary" id="modal-cta">Quero algo parecido</a>
+          <button type="button" class="btn-secondary" id="modal-dismiss">Voltar ao portfólio</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+    <script>
+      window.addEventListener('DOMContentLoaded', function () {
+        if (window.location.protocol !== 'file:') return;
+        setTimeout(function () {
+          if (window.__KURO_APP_MOUNTED__) return;
+          var badge = document.getElementById('scene-status-badge');
+          var toggleBtn = document.getElementById('toggle-3d-btn');
+          var toggleLabel = toggleBtn && toggleBtn.querySelector('.btn-3d-label');
+          if (badge) badge.textContent = 'MODO: FALLBACK 2D (ABRA VIA ABRIRSITE.COMMAND PARA 3D)';
+          if (toggleBtn) toggleBtn.setAttribute('aria-pressed', 'false');
+          if (toggleLabel) toggleLabel.textContent = 'Modo 2D';
+
+          var menuToggle = document.getElementById('menu-toggle');
+          var mobileNav = document.getElementById('mobile-nav');
+          if (menuToggle && mobileNav) {
+            menuToggle.addEventListener('click', function () {
+              var open = menuToggle.getAttribute('aria-expanded') === 'true';
+              menuToggle.setAttribute('aria-expanded', String(!open));
+              mobileNav.hidden = open;
+            });
+          }
+        }, 120);
+      });
+    </script>
+  </body>
+</html>

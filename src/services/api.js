@@ -1,0 +1,169 @@
+/**
+ * HTTP client for kurologic_ front-end integration.
+ * Respects VITE_API_BASE_URL when configured and supports same-origin /api routes.
+ */
+
+const DEFAULT_TIMEOUT_MS = 10000;
+
+/**
+ * Resolves the configured API base URL without trailing slash.
+ * @param {Record<string, string | undefined>} [env]
+ * @returns {string}
+ */
+export function getApiBaseUrl(env = import.meta.env || {}) {
+  const raw = (env?.VITE_API_BASE_URL || '').trim();
+  return raw.replace(/\/+$/, '');
+}
+
+/**
+ * Builds a pre-filled mailto fallback URL when no backend endpoint is attached yet.
+ * @param {{ nome: string, email: string, servico: string, mensagem: string }} payload
+ * @param {string} [recipient]
+ * @returns {string}
+ */
+export function buildBriefingMailto(payload, recipient = 'contato@kurologic.studio') {
+  const subject = `[kurologic_] Briefing: ${payload.servico || 'Novo Projeto'}`;
+  const body = [
+    `Nome: ${payload.nome}`,
+    `E-mail: ${payload.email}`,
+    `Serviço: ${payload.servico}`,
+    '',
+    'Briefing:',
+    payload.mensagem,
+  ].join('\n');
+  return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+/**
+ * Sends a commercial briefing to POST {baseUrl}/api/briefings.
+ * Distinguishes backend validation/server errors from absent backend (404 / network error).
+ *
+ * @param {{ nome: string, email: string, servico: string, mensagem: string }} payload
+ * @param {{ baseUrl?: string, fetchImpl?: typeof fetch, timeoutMs?: number }} [options]
+ * @returns {Promise<{
+ *   ok: boolean,
+ *   status: number,
+ *   code: 'ok' | 'backend_unavailable' | 'http_error' | 'timeout' | 'network_error',
+ *   message: string,
+ *   data?: unknown
+ * }>}
+ */
+export async function submitBriefing(
+  payload,
+  { baseUrl = getApiBaseUrl(), fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_TIMEOUT_MS } = {}
+) {
+  if (typeof fetchImpl !== 'function') {
+    return {
+      ok: false,
+      status: 0,
+      code: 'network_error',
+      message: 'Cliente HTTP indisponível neste navegador.',
+    };
+  }
+
+  const endpoint = `${baseUrl}/api/briefings`;
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+  try {
+    const response = await fetchImpl(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+      signal: controller?.signal,
+    });
+
+    const contentType = response.headers?.get?.('content-type') || '';
+    const isJson = contentType.includes('application/json');
+    const body = isJson ? await response.json().catch(() => null) : null;
+
+    if (response.ok) {
+      return {
+        ok: true,
+        status: response.status,
+        code: 'ok',
+        message:
+          body?.message ||
+          `Briefing enviado para "${payload.servico}". Retornaremos em até 24h úteis.`,
+        data: body,
+      };
+    }
+
+    if (response.status === 404 || response.status === 405) {
+      return {
+        ok: false,
+        status: response.status,
+        code: 'backend_unavailable',
+        message: 'Endpoint de back-end (/api/briefings) ainda não conectado neste ambiente.',
+        data: body,
+      };
+    }
+
+    return {
+      ok: false,
+      status: response.status,
+      code: 'http_error',
+      message:
+        body?.error ||
+        body?.message ||
+        `Não foi possível enviar o briefing (HTTP ${response.status}).`,
+      data: body,
+    };
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      return {
+        ok: false,
+        status: 0,
+        code: 'timeout',
+        message: 'Tempo limite excedido ao contatar o servidor. Tente novamente.',
+      };
+    }
+    return {
+      ok: false,
+      status: 0,
+      code: 'network_error',
+      message: 'Não foi possível alcançar o servidor de API. Verifique a conexão ou o back-end.',
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/**
+ * Fetches dynamic portfolio cases from GET {baseUrl}/api/cases when backend is configured.
+ * Returns null gracefully if backend is unavailable so static content remains intact.
+ *
+ * @param {{ baseUrl?: string, fetchImpl?: typeof fetch, timeoutMs?: number }} [options]
+ * @returns {Promise<Record<string, { tag: string, title: string, summary: string, specs: [string, string][] }> | null>}
+ */
+export async function fetchCases({
+  baseUrl = getApiBaseUrl(),
+  fetchImpl = globalThis.fetch,
+  timeoutMs = 4000,
+} = {}) {
+  if (!baseUrl || typeof fetchImpl !== 'function') {
+    return null;
+  }
+
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+  try {
+    const response = await fetchImpl(`${baseUrl}/api/cases`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal: controller?.signal,
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (!data || typeof data !== 'object') return null;
+    return data;
+  } catch {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}

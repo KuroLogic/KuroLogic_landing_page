@@ -1,0 +1,52 @@
+/* kurologic_ Design Tokens — Futuristic Deep Navy & Violet (Instagram @kurologic_) System */
+:root {
+  /* Surfaces */
+  --kuro-bg: #06051a;
+  --kuro-bg-elevated: #0b0a24;
+  --kuro-surface: #120f30;
+  --kuro-surface-glass: rgba(11, 10, 36, 0.72);
+  --kuro-surface-hover: #1a1640;
+
+  /* Text (WCAG AA/AAA verified against #06051a and #120f30) */
+  --kuro-text: #f4f7fb;
+  --kuro-text-secondary: #b4b0d6;
+  --kuro-text-muted: #8a86b0;
+
+  /* Brand Accents (Instagram @kurologic_ Cobalt -> Violet Signature) */
+  --kuro-cyan: #a78bfa;
+  --kuro-cyan-soft: rgba(167, 139, 250, 0.16);
+  --kuro-cyan-glow: rgba(167, 139, 250, 0.45);
+  --kuro-lavender: #c4b5fd;
+  --kuro-violet: #6d5bff;
+  --kuro-violet-soft: rgba(109, 91, 255, 0.18);
+  --kuro-cobalt: #3b6bff;
+  --kuro-cobalt-soft: rgba(59, 107, 255, 0.2);
+  --kuro-brand-gradient: linear-gradient(135deg, #3b6bff 0%, #7c5cff 48%, #a78bfa 100%);
+  --kuro-emerald: #34d399;
+  --kuro-danger: #ff4d6d;
+
+  /* Borders & Dividers */
+  --kuro-border: rgba(167, 139, 250, 0.14);
+  --kuro-border-strong: rgba(167, 139, 250, 0.28);
+  --kuro-border-accent: rgba(167, 139, 250, 0.5);
+
+  /* Typography */
+  --font-display: 'Poppins', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Scale */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container-max: 1240px;
+  --header-height: 76px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 180ms var(--ease-out-expo);
+  --transition-med: 320ms var(--ease-out-expo);
+}

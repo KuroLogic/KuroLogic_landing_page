@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" fill="none" role="img" aria-label="kurologic_ — Engenharia Digital, Web 3D e Hardware">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06051A" />
+      <stop offset="55%" stop-color="#0B0A24" />
+      <stop offset="100%" stop-color="#120F30" />
+    </linearGradient>
+
+    <linearGradient id="brandGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3B6BFF" />
+      <stop offset="50%" stop-color="#7C5CFF" />
+      <stop offset="100%" stop-color="#B388FF" />
+    </linearGradient>
+
+    <linearGradient id="textAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#608BFF" />
+      <stop offset="50%" stop-color="#9B7BFF" />
+      <stop offset="100%" stop-color="#C4B5FD" />
+    </linearGradient>
+
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B6BFF" stop-opacity="0.55" />
+      <stop offset="50%" stop-color="#7C5CFF" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.5" />
+    </linearGradient>
+
+    <radialGradient id="coreHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7C5CFF" stop-opacity="0.34" />
+      <stop offset="52%" stop-color="#3B6BFF" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#06051A" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="leftGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3B6BFF" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#06051A" stop-opacity="0" />
+    </radialGradient>
+
+    <pattern id="techGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#A78BFA" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+
+    <clipPath id="cardClip">
+      <rect x="2" y="2" width="1196" height="376" rx="22" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <!-- Deep Navy Canvas -->
+    <rect x="2" y="2" width="1196" height="376" rx="22" fill="url(#bgGrad)" />
+    <rect x="2" y="2" width="1196" height="376" fill="url(#techGrid)" />
+
+    <!-- Ambient Glows -->
+    <circle cx="230" cy="120" r="260" fill="url(#leftGlow)" />
+    <circle cx="955" cy="190" r="220" fill="url(#coreHalo)" />
+
+    <!-- Top Eyebrow Pill -->
+    <rect x="64" y="42" width="332" height="30" rx="15" fill="#120F30" fill-opacity="0.9" stroke="#A78BFA" stroke-opacity="0.3" stroke-width="1" />
+    <circle cx="82" cy="57" r="4.5" fill="#34D399" />
+    <circle cx="82" cy="57" r="8" fill="#34D399" fill-opacity="0.22" />
+    <text x="98" y="61.5" fill="#C4B5FD" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.2">
+      KUROLOGIC_ STUDIO // WEB 3D &amp; ENG
+    </text>
+
+    <!-- Brand Wolf Mark + Wordmark -->
+    <g transform="translate(64, 90)">
+      <circle cx="28" cy="28" r="26.5" fill="#07061C" stroke="url(#brandGrad)" stroke-opacity="0.6" stroke-width="1.8" />
+      <g transform="scale(1.75)" fill="url(#brandGrad)">
+        <polygon points="7,5 13.5,12 10.5,17.5 6,10.5" />
+        <polygon points="25,5 18.5,12 21.5,17.5 26,10.5" />
+        <polygon points="11.8,14 15.2,17.2 14.7,21 11.2,18.2" />
+        <polygon points="20.2,14 16.8,17.2 17.3,21 20.8,18.2" />
+        <polygon points="9.2,19 14.5,22.5 15.4,28 10.5,23" />
+        <polygon points="22.8,19 17.5,22.5 16.6,28 21.5,23" />
+      </g>
+
+      <text x="72" y="40" fill="#F4F7FB" font-family="'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="42" font-weight="800" letter-spacing="-0.8">
+        kurologic<tspan fill="#A78BFA">_</tspan>
+      </text>
+    </g>
+
+    <!-- Two-Line Balanced Headline & Subtitle -->
+    <text x="64" y="186" fill="#F4F7FB" font-family="'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="26" font-weight="700" letter-spacing="-0.3">
+      Software e hardware resolvidos
+    </text>
+    <text x="64" y="219" fill="url(#textAccent)" font-family="'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="26" font-weight="700" letter-spacing="-0.3">
+      com precisão de engenharia.
+    </text>
+
+    <text x="64" y="256" fill="#B4B0D6" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" font-weight="400">
+      Web 3D (Three.js)  ·  Software sob medida  ·  Reparo de hardware  ·  Multi-IA via CLI
+    </text>
+
+    <!-- Tech Stack Pills -->
+    <g transform="translate(64, 296)" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" font-weight="600">
+      <rect x="0" y="0" width="114" height="32" rx="8" fill="#120F30" stroke="#7C5CFF" stroke-opacity="0.45" />
+      <text x="57" y="20.5" fill="#C4B5FD" text-anchor="middle">THREE.JS 3D</text>
+
+      <rect x="126" y="0" width="88" height="32" rx="8" fill="#120F30" stroke="#3B6BFF" stroke-opacity="0.45" />
+      <text x="170" y="20.5" fill="#C4B5FD" text-anchor="middle">VITE 6.2</text>
+
+      <rect x="226" y="0" width="118" height="32" rx="8" fill="#120F30" stroke="#A78BFA" stroke-opacity="0.4" />
+      <text x="285" y="20.5" fill="#C4B5FD" text-anchor="middle">NODE.JS ESM</text>
+
+      <rect x="356" y="0" width="98" height="32" rx="8" fill="#120F30" stroke="#34D399" stroke-opacity="0.4" />
+      <text x="405" y="20.5" fill="#34D399" text-anchor="middle">WCAG AA+</text>
+
+      <rect x="466" y="0" width="88" height="32" rx="8" fill="#120F30" stroke="#A78BFA" stroke-opacity="0.35" />
+      <text x="510" y="20.5" fill="#F4F7FB" text-anchor="middle">60 FPS</text>
+    </g>
+
+    <!-- Subtle Vertical Divider Glow -->
+    <line x1="760" y1="48" x2="760" y2="332" stroke="#A78BFA" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="4 6" />
+
+    <!-- Right-Side 3D Geometric Stage Visual -->
+    <g transform="translate(978, 178)">
+      <!-- Outer Dashed Ring -->
+      <circle cx="0" cy="0" r="134" stroke="#A78BFA" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="6 10" />
+      <circle cx="0" cy="0" r="108" stroke="#3B6BFF" stroke-opacity="0.16" stroke-width="1" />
+
+      <!-- Orbital Ellipses -->
+      <ellipse cx="0" cy="0" rx="124" ry="50" transform="rotate(-24)" stroke="url(#brandGrad)" stroke-opacity="0.65" stroke-width="1.6" />
+      <ellipse cx="0" cy="0" rx="124" ry="50" transform="rotate(34)" stroke="#F4F7FB" stroke-opacity="0.22" stroke-width="1.1" />
+
+      <!-- Hexagonal Core -->
+      <polygon points="0,-92 80,-46 80,46 0,92 -80,46 -80,-46" fill="#0B0A24" fill-opacity="0.92" stroke="url(#brandGrad)" stroke-width="2.2" />
+      <polygon points="0,-63 55,-32 55,32 0,63 -55,32 -55,-32" fill="#120F30" fill-opacity="0.55" stroke="#A78BFA" stroke-opacity="0.48" stroke-width="1.3" />
+
+      <!-- Internal Lattice -->
+      <line x1="0" y1="-92" x2="0" y2="92" stroke="#A78BFA" stroke-opacity="0.2" stroke-width="1" />
+      <line x1="-80" y1="-46" x2="80" y2="46" stroke="#A78BFA" stroke-opacity="0.2" stroke-width="1" />
+      <line x1="80" y1="-46" x2="-80" y2="46" stroke="#A78BFA" stroke-opacity="0.2" stroke-width="1" />
+
+      <!-- Core Node & Orbital Vertices -->
+      <circle cx="0" cy="0" r="24" fill="#7C5CFF" fill-opacity="0.22" />
+      <circle cx="0" cy="0" r="13" fill="url(#brandGrad)" />
+      <circle cx="80" cy="-46" r="4.5" fill="#B388FF" />
+      <circle cx="-80" cy="46" r="4.5" fill="#7C5CFF" />
+      <circle cx="0" cy="-92" r="4.5" fill="#3B6BFF" />
+      <circle cx="0" cy="92" r="4" fill="#A78BFA" />
+    </g>
+
+    <!-- Stage Telemetry HUD Chip -->
+    <g transform="translate(889, 326)">
+      <rect x="0" y="0" width="178" height="24" rx="12" fill="#0B0A24" fill-opacity="0.92" stroke="#A78BFA" stroke-opacity="0.28" />
+      <circle cx="14" cy="12" r="3.2" fill="#34D399" />
+      <text x="25" y="15.8" fill="#B4B0D6" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="0.8">
+        MODO: WEBGL 3D // 60 FPS
+      </text>
+    </g>
+  </g>
+
+  <!-- Crisp Outer Frame -->
+  <rect x="2" y="2" width="1196" height="376" rx="22" stroke="url(#borderGrad)" stroke-width="2" />
+</svg>

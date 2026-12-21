@@ -4,6 +4,27 @@
  */
 
 const DEFAULT_TIMEOUT_MS = 10000;
+export const COMMERCIAL_EMAIL = 'kurologicpa@gmail.com';
+
+export function getWhatsAppNumber(env = import.meta.env || {}) {
+  return String(env?.VITE_WHATSAPP_NUMBER || '').trim();
+}
+
+const WHATSAPP_MESSAGES = {
+  hardware: 'Olá, KuroLogic! Gostaria de solicitar um orçamento de manutenção de computador ou suporte de TI.',
+  software: 'Olá, KuroLogic! Gostaria de solicitar um orçamento para desenvolver um site ou aplicativo.',
+};
+
+/** Build a wa.me URL only with a valid Brazilian phone format and known service. */
+export function buildWhatsAppUrl(number, service) {
+  const raw = String(number || '').trim();
+  if (!raw || !/^[+\d\s().-]+$/.test(raw) || !Object.prototype.hasOwnProperty.call(WHATSAPP_MESSAGES, service)) return null;
+  let digits = raw.replace(/\D/g, '');
+  if (/^\d{10,11}$/.test(digits)) digits = '55' + digits;
+  if (!/^55[1-9]\d{9,10}$/.test(digits)) return null;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(WHATSAPP_MESSAGES[service])}`;
+}
+
 
 /**
  * Resolves the configured API base URL without trailing slash.
@@ -21,14 +42,14 @@ export function getApiBaseUrl(env = import.meta.env || {}) {
  * @param {string} [recipient]
  * @returns {string}
  */
-export function buildBriefingMailto(payload, recipient = 'contato@kurologic.studio') {
-  const subject = `[kurologic_] Briefing: ${payload.servico || 'Novo Projeto'}`;
+export function buildBriefingMailto(payload, recipient = COMMERCIAL_EMAIL) {
+  const subject = `[KuroLogic] Solicitação: ${payload.servico || 'Novo serviço'}`;
   const body = [
     `Nome: ${payload.nome}`,
     `E-mail: ${payload.email}`,
     `Serviço: ${payload.servico}`,
     '',
-    'Briefing:',
+    'Solicitação:',
     payload.mensagem,
   ].join('\n');
   return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -50,8 +71,11 @@ export function buildBriefingMailto(payload, recipient = 'contato@kurologic.stud
  */
 export async function submitBriefing(
   payload,
-  { baseUrl = getApiBaseUrl(), fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_TIMEOUT_MS } = {}
+  { baseUrl = getApiBaseUrl(), fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_TIMEOUT_MS, staticSite = import.meta.env?.VITE_STATIC_SITE === 'true' } = {}
 ) {
+  if (staticSite && !baseUrl) {
+    return { ok: false, status: 0, code: 'email_only', message: 'Envie sua solicitação por e-mail.' };
+  }
   if (typeof fetchImpl !== 'function') {
     return {
       ok: false,
@@ -87,7 +111,7 @@ export async function submitBriefing(
         code: 'ok',
         message:
           body?.message ||
-          `Briefing enviado para "${payload.servico}". Retornaremos em até 24h úteis.`,
+          `Briefing enviado para "${payload.servico}". Entraremos em contato pelo e-mail informado.`,
         data: body,
       };
     }

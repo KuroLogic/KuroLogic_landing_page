@@ -49,4 +49,9 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --transition-fast: 180ms var(--ease-out-expo);
   --transition-med: 320ms var(--ease-out-expo);
+
+  --kuro-accent: var(--kuro-cyan);
+  --kuro-accent-hover: var(--kuro-lavender);
+  --kuro-dark: #09081e;
+  --kuro-dark-muted: var(--kuro-text-secondary);
 }

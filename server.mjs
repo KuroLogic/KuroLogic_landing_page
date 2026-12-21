@@ -25,7 +25,7 @@ export function validar(p) {
   if (d.nome.length < 2) return { error: 'Informe seu nome.' };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return { error: 'E-mail inválido.' };
   if (!d.servico) return { error: 'Selecione um serviço.' };
-  if (d.mensagem.length < 10) return { error: 'Descreva o briefing (mín. 10 caracteres).' };
+  if (d.mensagem.length < 12) return { error: 'Descreva o serviço (mín. 12 caracteres).' };
   return { data: d };
 }
 
@@ -44,7 +44,7 @@ export const server = http.createServer(async (req, res) => {
     if (v.error) return json(res, 422, { error: v.error });
     await mkdir(dirname(DATA), { recursive: true });
     await appendFile(DATA, JSON.stringify({ ...v.data, criadoEm: new Date().toISOString() }) + '\n');
-    return json(res, 201, { message: `Briefing enviado para "${v.data.servico}". Retornaremos em até 24h úteis.` });
+    return json(res, 201, { message: `Solicitação recebida para "${v.data.servico}". Entraremos em contato pelo e-mail informado.` });
   }
   if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'Rota não encontrada.' });
 

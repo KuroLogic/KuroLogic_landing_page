@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Site comercial futurista 3D com identidade visual kurologic_",
+  "description": "Site comercial KuroLogic — manutenção de computadores, TI e software",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

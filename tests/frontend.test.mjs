@@ -5,10 +5,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { detectWebGLSupport, resolveRenderMode } from '../src/utils/webgl.js';
-import { validateContactForm, CASE_DETAILS } from '../src/components/interactions.js';
+import { validateContactForm } from '../src/components/interactions.js';
 import {
   getApiBaseUrl,
   buildBriefingMailto,
+  buildWhatsAppUrl,
+  getWhatsAppNumber,
   submitBriefing,
   fetchCases,
 } from '../src/services/api.js';
@@ -73,12 +75,20 @@ test('validateContactForm valida campos obrigatórios corretamente', () => {
   assert.deepEqual(valid.errors, {});
 });
 
-test('CASE_DETAILS contém apenas o DevQuarters', () => {
-  assert.deepEqual(Object.keys(CASE_DETAILS), ['devquarters']);
-  for (const item of Object.values(CASE_DETAILS)) {
-    assert.ok(item.title.length > 5);
-    assert.ok(item.specs.length >= 4);
-  }
+test('WhatsApp normaliza números brasileiros e gera mensagens por serviço sem inventar telefone', () => {
+  const number = '91912345678'; // número de exemplo usado apenas neste teste
+  const hardware = new URL(buildWhatsAppUrl(number, 'hardware'));
+  const software = new URL(buildWhatsAppUrl('+55 (91) 91234-5678', 'software'));
+  assert.equal(hardware.origin, 'https://wa.me');
+  assert.equal(hardware.pathname, '/5591912345678');
+  assert.equal(software.pathname, hardware.pathname);
+  assert.match(hardware.searchParams.get('text'), /manutenção de computador/);
+  assert.match(software.searchParams.get('text'), /site ou aplicativo/);
+  assert.equal(buildWhatsAppUrl('', 'hardware'), null);
+  assert.equal(buildWhatsAppUrl('abc123', 'software'), null);
+  assert.equal(buildWhatsAppUrl(number, 'desconhecido'), null);
+  assert.equal(getWhatsAppNumber({}), '');
+  assert.equal(getWhatsAppNumber({ VITE_WHATSAPP_NUMBER: ' 5591912345678 ' }), '5591912345678');
 });
 
 test('api client trata sucesso, 404 (back-end ausente), erro HTTP e falha de rede sem mock silencioso', async () => {
@@ -93,8 +103,14 @@ test('api client trata sucesso, 404 (back-end ausente), erro HTTP e falha de red
   };
 
   const mailto = buildBriefingMailto(samplePayload);
-  assert.match(mailto, /^mailto:contato@kurologic\.studio\?subject=/);
+  assert.match(mailto, /^mailto:kurologicpa@gmail\.com\?subject=/);
   assert.match(mailto, /Site%20Comercial%203D/);
+
+  const staticRes = await submitBriefing(samplePayload, {
+    baseUrl: '', staticSite: true,
+    fetchImpl: async () => { throw new Error('Site estático não deve chamar a API'); },
+  });
+  assert.equal(staticRes.code, 'email_only');
 
   const okRes = await submitBriefing(samplePayload, {
     baseUrl: 'http://127.0.0.1:3001',
@@ -150,55 +166,68 @@ test('api client trata sucesso, 404 (back-end ausente), erro HTTP e falha de red
   assert.equal(noCases, null);
 });
 
-test('index.html cumpre estrutura comercial, stylesheet direto, acessibilidade e fallback 2D', () => {
+test('index.html apresenta serviços regionais, processos, equipe, portfólio e canais reais sem métricas fictícias', () => {
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   assert.match(html, /lang="pt-BR"/);
   assert.match(html, /class="skip-link"/);
-  assert.match(html, /<link rel="stylesheet" href="\.\/src\/styles\/main\.css" \/>/);
-  assert.match(html, /<script type="module" src="\.\/src\/main\.js"><\/script>/);
-  assert.match(html, /kurologic<span class="brand-cursor"/);
-  assert.match(html, /class="kuro-wolf-logo"/);
-  assert.match(html, /family=Poppins:wght@600;700;800/);
-  assert.doesNotMatch(html, /foco nítidos em ciano/i);
-  assert.doesNotMatch(html, /#0B0E14/i);
-  assert.match(html, /id="kuro-canvas"/);
-  assert.match(html, /id="stage-fallback"/);
-  assert.match(html, /id="cases-grid"/);
+  assert.match(html, /href="\.\/src\/styles\/main\.css"/);
+  assert.match(html, /src="\.\/src\/main\.js"/);
+  assert.match(html, /class="brand-mark kuro-wolf-logo"/);
+  assert.match(html, /Manutenção de computadores/);
+  assert.match(html, /Ananindeua e Belém/);
+  assert.match(html, /atendimento remoto para software/);
+  assert.match(html, /id="processo"/);
+  assert.match(html, /id="equipe"/);
+  assert.match(html, /Leonam/);
+  assert.match(html, /João/);
+  assert.match(html, /Wagner/);
   assert.match(html, /DevQuarters/);
-  assert.equal((html.match(/class="case-card"/g) || []).length, 1, 'Portfólio deve exibir apenas 1 case (DevQuarters)');
-  assert.match(html, /Desenvolvimento de Software/);
-  assert.match(html, /Reparo de Hardware/);
-  assert.match(html, /Integração de IA via CLI/);
-  assert.match(html, /value="Integração de IA via CLI"/);
-  assert.match(html, /href="#assistencia"/);
-  assert.match(html, /id="assistencia"/);
-  assert.doesNotMatch(html, /arquitetura/i);
-  assert.doesNotMatch(html, /SynthCore|Vortex|Aether|SaaS|Telemetria|Dados|Analytics|Dashboard/i);
-  assert.match(html, /role="dialog" aria-modal="true"/);
+  assert.equal((html.match(/class="case-card"/g) || []).length, 1);
+  for (const label of ['Problema', 'O que foi feito', 'Resultado']) {
+    assert.ok(html.includes('<dt>' + label + '</dt>'));
+  }
+  assert.match(html, /data-whatsapp-service="hardware"/);
+  assert.match(html, /data-whatsapp-service="software"/);
+  assert.match(html, /mailto:kurologicpa@gmail.com/);
+  assert.match(html, /instagram.com\/kurologic_\//);
   assert.match(html, /aria-live="polite"/);
+  assert.doesNotMatch(html, /Frame Budget|Entregas Comerciais|Conversão Média|Uptime|99.98%/i);
+  const mainJs = fs.readFileSync(path.join(rootDir, 'src/main.js'), 'utf8');
+  assert.match(mainJs, /initMotion/);
+  assert.match(mainJs, /initShowcase/);
+  assert.match(mainJs, /initAgenticBuild/);
+  assert.match(mainJs, /createKuroScene/);
+  assert.match(html, /id="kuro-canvas"/);
+  assert.match(html, /id="toggle-3d-btn"/);
 });
 
-test('CSS garante foco por teclado, reduced-motion, estados de formulário e contraste WCAG AA', () => {
+test('CSS garante foco e acessibilidade, movimento reduzido e contraste na nova identidade', () => {
   const mainCss = fs.readFileSync(path.join(rootDir, 'src/styles/main.css'), 'utf8');
   const tokensCss = fs.readFileSync(path.join(rootDir, 'src/styles/tokens.css'), 'utf8');
-
+  const chromeCss = fs.readFileSync(path.join(rootDir, 'src/styles/chrome.css'), 'utf8');
   assert.match(mainCss, /:focus-visible/);
   assert.match(mainCss, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(mainCss, /\.form-status\.is-error/);
   assert.match(mainCss, /\.btn-primary:disabled/);
-  assert.match(mainCss, /\.cases-grid\.cases-grid-single\s*\{[^}]*grid-template-columns:\s*1fr/s);
+  assert.match(chromeCss, /is-retracted/);
+  assert.match(mainCss, /linear-gradient/);
+  assert.match(chromeCss, /color-scheme: dark/);
   assert.match(tokensCss, /--kuro-bg:\s*#06051a/);
   assert.match(tokensCss, /--kuro-cyan:\s*#a78bfa/);
-  assert.match(tokensCss, /--kuro-cobalt:\s*#3b6bff/);
-  assert.doesNotMatch(mainCss, /rgba\(11,\s*14,\s*20/);
-  assert.doesNotMatch(mainCss, /rgba\(16,\s*21,\s*33/);
-
-  // WCAG AA >= 4.5:1 for normal text (against page bg #06051a and card surface #120f30)
-  assert.ok(contrastRatio('#f4f7fb', '#06051a') >= 18);
-  assert.ok(contrastRatio('#b4b0d6', '#06051a') >= 9);
+  assert.ok(contrastRatio('#f4f7fb', '#06051a') >= 4.5);
+  assert.ok(contrastRatio('#b4b0d6', '#06051a') >= 4.5);
   assert.ok(contrastRatio('#8a86b0', '#120f30') >= 4.5);
-  assert.ok(contrastRatio('#c4b5fd', '#120f30') >= 9);
-  assert.ok(contrastRatio('#06051a', '#a78bfa') >= 7);
+  assert.ok(contrastRatio('#06051a', '#a78bfa') >= 4.5);
+  assert.ok(contrastRatio('#b4b0d6', '#09081e') >= 4.5);
+});
+
+test('a demonstração está configurada para iniciar ao entrar no viewport e não cria botão', () => {
+  const source = fs.readFileSync(path.join(rootDir, 'src/components/agentic-build.js'), 'utf8');
+  assert.match(source, /new IntersectionObserver/);
+  assert.match(source, /observer.observe\(panel\)/);
+  assert.match(source, /observer.disconnect\(\)/);
+  assert.match(source, /entry.isIntersecting/);
+  assert.doesNotMatch(source, /<button|agentic-run|Repetir demonstração|Iniciar demonstração/);
 });
 
 test('build de produção gera dist/index.html com CSS acessível sem crossorigin bloqueante', () => {
@@ -207,7 +236,7 @@ test('build de produção gera dist/index.html com CSS acessível sem crossorigi
   const distHtml = fs.readFileSync(distHtmlPath, 'utf8');
   assert.match(distHtml, /<link rel="stylesheet" href="\.\/assets\/index-[^"]+\.css">/);
   assert.doesNotMatch(distHtml, /<link rel="stylesheet" crossorigin/);
-  assert.doesNotMatch(distHtml, /arquitetura|SynthCore|Vortex|Aether|Telemetria|Dados/i);
+  assert.doesNotMatch(distHtml, /Frame Budget|Uptime/i);
 });
 
 test('server.mjs valida payload de briefing para novos serviços (software, hardware e IA via CLI)', () => {

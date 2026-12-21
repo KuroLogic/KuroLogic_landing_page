@@ -158,6 +158,10 @@ export function createKuroScene({ canvas, container, onCoords, onContextLost }) 
   let isDragging = false;
   let lastPointerX = 0;
   let lastPointerY = 0;
+  let pointerDownX = 0;
+  let pointerDownY = 0;
+  let clickEnergy = 0;
+  let lastDragTime = 0;
   let dragVelX = 0;
   let dragVelY = 0;
   let userRotX = 0;
@@ -193,12 +197,13 @@ export function createKuroScene({ canvas, container, onCoords, onContextLost }) 
     if (isDragging) {
       const dx = e.clientX - lastPointerX;
       const dy = e.clientY - lastPointerY;
-      dragVelY = dx * 0.008;
-      dragVelX = dy * 0.008;
+      dragVelY = THREE.MathUtils.clamp(dx * 0.008, -0.22, 0.22);
+      dragVelX = THREE.MathUtils.clamp(dy * 0.008, -0.22, 0.22);
       userRotY += dragVelY;
       userRotX += dragVelX;
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
+      lastDragTime = performance.now();
     }
 
     if (onCoords) {
@@ -207,15 +212,28 @@ export function createKuroScene({ canvas, container, onCoords, onContextLost }) 
   }
 
   function onPointerDown(e) {
+    if (!e.isPrimary || e.button !== 0) return;
     isDragging = true;
-    lastPointerX = e.clientX;
-    lastPointerY = e.clientY;
+    lastPointerX = pointerDownX = e.clientX;
+    lastPointerY = pointerDownY = e.clientY;
+    dragVelX = dragVelY = 0;
+    lastDragTime = performance.now();
     canvas.setPointerCapture?.(e.pointerId);
   }
 
   function onPointerUp(e) {
+    if (!isDragging || !e.isPrimary) return;
     isDragging = false;
-    canvas.releasePointerCapture?.(e.pointerId);
+    const distance = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+    if (e.type === 'pointerup' && distance < 7) {
+      // A tap transfers a small angular impulse and scatters the orbital lattice.
+      dragVelY = pointerX < 0 ? -0.065 : 0.065;
+      dragVelX = -pointerY * 0.05;
+      clickEnergy = 1;
+    } else if (e.type === 'pointercancel' || performance.now() - lastDragTime > 120) {
+      dragVelX = dragVelY = 0;
+    }
+    if (canvas.hasPointerCapture?.(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
   }
 
   function handleContextLost(e) {
@@ -268,10 +286,12 @@ export function createKuroScene({ canvas, container, onCoords, onContextLost }) 
 
     // Inertial damping after drag
     if (!isDragging) {
-      dragVelX *= 0.94;
-      dragVelY *= 0.94;
-      userRotX += dragVelX;
-      userRotY += dragVelY;
+      const frames = dt * 60;
+      const damping = Math.pow(0.94, frames);
+      dragVelX *= damping;
+      dragVelY *= damping;
+      userRotX += dragVelX * frames;
+      userRotY += dragVelY * frames;
     }
 
     // Smoothly interpolate toward active mode preset
@@ -300,6 +320,10 @@ export function createKuroScene({ canvas, container, onCoords, onContextLost }) 
     ring2.rotation.y -= dt * 0.25 * currentPreset.ringSpeed;
     particles.rotation.y += dt * 0.06;
     particles.rotation.x = Math.sin(elapsed * 0.25) * 0.08;
+    clickEnergy *= Math.exp(-dt * 4.2);
+    particles.scale.setScalar(1 + clickEnergy * 0.58);
+    particleMat.opacity = 0.65 - clickEnergy * 0.48;
+    coreLight.intensity = 2.6 + clickEnergy * 2.4;
 
     // Gentle floating breath + pointer parallax + user drag
     root.position.y = Math.sin(elapsed * 1.4) * 0.08;

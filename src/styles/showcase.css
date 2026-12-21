@@ -1,0 +1,344 @@
+/* Service cylinder and product viewer, scoped to the enhanced markup. */
+.kuro-cylinder {
+  position: relative;
+  --kuro-cylinder-radius: clamp(235px, 36vw, 390px);
+  --kuro-cylinder-width: min(420px, calc(100% - 48px));
+}
+
+.kuro-cylinder-stage {
+  position: relative;
+  perspective: 1100px;
+  overflow: clip;
+  padding: 32px 0 44px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.kuro-cylinder-stage:active {
+  cursor: grabbing;
+}
+
+.kuro-cylinder-stage::before {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  z-index: -1;
+  inset: 10% 0 2%;
+  background:
+    radial-gradient(ellipse at 50% 90%, rgba(109, 91, 255, 0.22), transparent 38%),
+    radial-gradient(ellipse at 50% 80%, rgba(167, 139, 250, 0.12), transparent 70%);
+}
+
+.kuro-cylinder-ring.bento-grid {
+  display: grid;
+  grid-template-columns: var(--kuro-cylinder-width);
+  justify-content: center;
+  align-items: stretch;
+  gap: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(-1 * var(--kuro-cylinder-radius))) rotateY(var(--kuro-cylinder-rotation, 0deg));
+  transition: transform 700ms cubic-bezier(.19, 1, .22, 1);
+}
+
+.kuro-cylinder-ring.bento-grid > .card {
+  grid-area: 1 / 1;
+  min-width: 0;
+  backface-visibility: hidden;
+  transform: rotateY(var(--kuro-cylinder-angle, 0deg)) translateZ(var(--kuro-cylinder-radius));
+  transition: opacity 400ms ease, border-color 400ms ease, box-shadow 400ms ease;
+  opacity: .55;
+  cursor: pointer;
+}
+
+.kuro-cylinder-ring.bento-grid > .card.is-current {
+  opacity: 1;
+  border-color: var(--kuro-border-accent);
+  box-shadow: 0 18px 54px rgba(2, 2, 14, .6), 0 0 32px rgba(109, 91, 255, .16), inset 0 1px 0 rgba(196, 181, 253, .2);
+}
+
+.kuro-cylinder-ring.bento-grid > .card:not(.is-current):hover {
+  opacity: .85;
+  border-color: var(--kuro-border-accent);
+}
+
+.kuro-cylinder-controls {
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 4vw, 30px);
+  width: min(100%, 570px);
+}
+
+.kuro-cylinder-arrow,
+.kuro-product-toggle {
+  border: 1px solid var(--kuro-border-strong);
+  background: var(--kuro-surface);
+  color: var(--kuro-lavender);
+  cursor: pointer;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 220ms ease;
+}
+
+.kuro-cylinder-arrow {
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+}
+
+.kuro-cylinder-arrow:hover,
+.kuro-product-toggle:hover {
+  border-color: var(--kuro-cyan);
+  background: var(--kuro-surface-hover);
+  color: var(--kuro-text);
+  box-shadow: 0 0 25px rgba(109, 91, 255, .22);
+}
+
+.kuro-cylinder-center {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.kuro-cylinder-status {
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  color: var(--kuro-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.kuro-cylinder-dots {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.kuro-cylinder-dot {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.kuro-cylinder-dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kuro-text-muted);
+  transition: width 240ms ease, background 240ms ease, box-shadow 240ms ease;
+}
+
+.kuro-cylinder-dot[aria-current="true"]::before {
+  width: 20px;
+  border-radius: 999px;
+  background: var(--kuro-cyan);
+  box-shadow: 0 0 14px var(--kuro-cyan-glow);
+}
+
+.kuro-cylinder-dot:hover::before {
+  background: var(--kuro-lavender);
+}
+
+.kuro-product-flip.case-visual {
+  min-height: 248px;
+  padding: 0;
+  perspective: 900px;
+  overflow: visible;
+}
+
+.kuro-product-rotor {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 650ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.kuro-product-flip.is-flipped .kuro-product-rotor {
+  transform: rotateY(180deg);
+}
+
+.kuro-product-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  padding: 18px;
+}
+
+.kuro-product-front .case-wireframe {
+  bottom: 49px;
+}
+
+.kuro-product-back {
+  transform: rotateY(180deg);
+  padding: 18px 18px 54px;
+}
+
+.kuro-product-back-inner {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  border: 1px solid var(--kuro-border-strong);
+  border-radius: var(--radius-md);
+  background: radial-gradient(ellipse at 50% 100%, rgba(59, 107, 255, .22), transparent 70%), rgba(6, 5, 26, .75);
+  box-shadow: inset 0 0 28px rgba(109, 91, 255, .12);
+  padding: 12px 8px;
+}
+
+.kuro-product-back-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 3vw, 1.6rem);
+  color: var(--kuro-text);
+  font-weight: 800;
+}
+
+.kuro-product-back-subtitle {
+  margin: 4px 0 14px;
+  color: var(--kuro-text-secondary);
+  font-size: .78rem;
+}
+
+.kuro-product-pipeline {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kuro-product-pipeline li {
+  position: relative;
+  padding: 5px 8px;
+  background: var(--kuro-cobalt-soft);
+  border: 1px solid var(--kuro-border-accent);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: .69rem;
+  color: var(--kuro-lavender);
+}
+
+.kuro-product-pipeline li:not(:last-child)::after {
+  content: '›';
+  position: absolute;
+  right: -10px;
+  color: var(--kuro-text-muted);
+}
+
+.kuro-product-toggle {
+  z-index: 2;
+  position: absolute;
+  bottom: 10px;
+  right: 16px;
+  padding: 5px 12px;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: .76rem;
+}
+
+.kuro-product-toggle > span:first-child {
+  font-size: 1rem;
+}
+
+@media (max-width: 719px) {
+  .kuro-cylinder {
+    --kuro-cylinder-radius: clamp(200px, 72vw, 340px);
+    --kuro-cylinder-width: min(420px, calc(100% - 32px));
+  }
+
+  .kuro-cylinder-stage {
+    padding-block: 18px 30px;
+  }
+
+  .kuro-cylinder-ring.bento-grid > .card {
+    padding: 22px;
+  }
+
+  .kuro-cylinder-dot {
+    width: 24px;
+  }
+
+  .kuro-cylinder-controls {
+    gap: 8px;
+  }
+
+  .kuro-cylinder-arrow {
+    width: 42px;
+    height: 42px;
+  }
+
+  .kuro-cylinder-status {
+    font-size: .75rem;
+  }
+
+  .kuro-product-flip.case-visual {
+    height: 248px;
+  }
+}
+
+/* Preserve the same controls but swap faces/slides without spatial movement. */
+.kuro-cylinder-reduced .kuro-cylinder-ring.bento-grid,
+.kuro-cylinder-reduced .kuro-cylinder-ring.bento-grid > .card,
+.kuro-product-flip.kuro-product-reduced .kuro-product-rotor {
+  transform: none;
+  transition: none;
+}
+
+.kuro-cylinder-reduced .kuro-cylinder-ring.bento-grid > .card:not(.is-current) {
+  visibility: hidden;
+}
+
+.kuro-product-flip.kuro-product-reduced .kuro-product-back {
+  transform: none;
+  visibility: hidden;
+}
+
+.kuro-product-flip.kuro-product-reduced.is-flipped .kuro-product-front {
+  visibility: hidden;
+}
+
+.kuro-product-flip.kuro-product-reduced.is-flipped .kuro-product-back {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kuro-cylinder .kuro-cylinder-ring.bento-grid,
+  .kuro-cylinder .kuro-cylinder-ring.bento-grid > .card,
+  .kuro-product-flip .kuro-product-rotor {
+    transform: none;
+    transition: none;
+  }
+
+  .kuro-cylinder .kuro-cylinder-ring.bento-grid > .card:not(.is-current),
+  .kuro-product-flip .kuro-product-back,
+  .kuro-product-flip.is-flipped .kuro-product-front {
+    visibility: hidden;
+  }
+
+  .kuro-product-flip .kuro-product-back {
+    transform: none;
+  }
+
+  .kuro-product-flip.is-flipped .kuro-product-back {
+    visibility: visible;
+  }
+}

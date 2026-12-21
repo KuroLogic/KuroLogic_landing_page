@@ -1,20 +1,8 @@
-# Dependências
 node_modules/
-
-# Build de produção (gerado via `npm run build` ou `npm start`)
 dist/
-
-# Dados locais de briefings recebidos em runtime
 data/
-
-# Variáveis de ambiente
 .env
 .env.*
 !.env.example
-
-# Sistema operacional e editores
 .DS_Store
-__MACOSX/
 *.log
-.vscode/
-.idea/

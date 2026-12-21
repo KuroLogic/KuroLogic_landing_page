@@ -10,7 +10,9 @@ function stripStylesheetCrossorigin() {
   return {
     name: 'strip-stylesheet-crossorigin',
     transformIndexHtml(html) {
-      return html.replace(/<link rel="stylesheet" crossorigin /g, '<link rel="stylesheet" ');
+      const siteUrl = (process.env.VITE_PUBLIC_SITE_URL || '').replace(/\/+$/, '');
+      return html.replace(/<link rel="stylesheet" crossorigin /g, '<link rel="stylesheet" ')
+        .replace(/content="\.\/kurologic-social\.png"/g, siteUrl ? `content="${siteUrl}/kurologic-social.png"` : 'content="./kurologic-social.png"');
     },
   };
 }
@@ -29,12 +31,5 @@ export default defineConfig({
   build: {
     target: 'es2020',
     sourcemap: false,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          three: ['three'],
-        },
-      },
-    },
   },
 });

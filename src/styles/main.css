@@ -243,19 +243,16 @@ p, dd { color: var(--kuro-text-secondary); }
 .case-facts dt { font-size: .8rem; font-weight: 600; color: var(--kuro-accent); margin-bottom: 6px; }
 .case-facts dd { font-size: .92rem; }
 .team-section { background: linear-gradient(180deg, #120f3099, #06051a00); }
-.team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: start; }
 .team-member { border-bottom: 1px solid var(--kuro-border); padding-bottom: 20px; }
-/* Keep the cards aligned and reveal the uncropped image at a fixed viewport center. */
-.portrait-frame { position: relative; isolation: isolate; cursor: zoom-in; }
-.portrait-frame > img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: 300px; object-fit: cover; object-position: center 26%; border: 1px solid var(--kuro-border-strong); border-radius: var(--radius-md); transition: opacity .25s ease; }
-.portrait-frame img, .portrait-reveal > img { filter: saturate(.88) contrast(1.02); }
-.portrait-frame::after, .portrait-reveal::after { content: ""; position: absolute; inset: 1px; border-radius: calc(var(--radius-md) - 1px); background: linear-gradient(145deg, rgba(59, 107, 255, .08), rgba(109, 91, 255, .11)); pointer-events: none; }
-.portrait-frame::after { transition: opacity .25s ease; }
+/* Grow only the original frame downwards; keep its top and both sides anchored. */
+.portrait-frame { position: relative; isolation: isolate; cursor: zoom-in; aspect-ratio: 4 / 3; max-height: 300px; transition: aspect-ratio .3s ease, max-height .3s ease; }
+.portrait-frame > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 26%; border: 1px solid var(--kuro-border-strong); border-radius: var(--radius-md); filter: saturate(.88) contrast(1.02); transition: object-position .3s ease; }
+.portrait-frame::after { content: ""; position: absolute; inset: 1px; border-radius: calc(var(--radius-md) - 1px); background: linear-gradient(145deg, rgba(59, 107, 255, .08), rgba(109, 91, 255, .11)); pointer-events: none; }
 .portrait-frame[data-media-slot="joao"] > img { object-position: center 23%; }
 .portrait-frame[data-media-slot="wagner"] > img { object-position: center 36%; }
-.portrait-reveal { position: fixed; z-index: 150; left: 50%; top: 50%; width: min(540px, 60vh, calc(100vw - 32px)); aspect-ratio: 3 / 4; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; background: var(--kuro-bg-elevated); border: 1px solid var(--kuro-border-accent); border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 18px 50px #06051ab3; visibility: hidden; opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(.96); transition: opacity .25s ease, transform .3s ease, visibility .3s; }
-.portrait-reveal > img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.portrait-reveal.is-visible { visibility: visible; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.portrait-frame.is-expanded { aspect-ratio: 3 / 4; max-height: 1000px; cursor: zoom-out; }
+.portrait-frame.is-expanded > img { object-position: center; border-color: var(--kuro-border-accent); }
 .team-member h3 { font-size: 1.6rem; margin-top: 19px; font-weight: 600; }
 .team-member p { font-size: .91rem; margin-top: 6px; }
 .team-github { display: inline-flex; align-items: center; gap: 7px; width: fit-content; margin-top: 12px; color: var(--kuro-accent); font-size: .84rem; font-weight: 600; transition: color var(--transition-fast); }
@@ -316,7 +313,7 @@ p, dd { color: var(--kuro-text-secondary); }
   .team-grid { grid-template-columns: 1fr; gap: 20px; }
   .team-member { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 4px 17px; align-content: center; }
   .team-member figure { grid-row: span 3; }
-  .portrait-frame > img { aspect-ratio: 1 / 1; }
+  .portrait-frame { aspect-ratio: 1 / 1; }
   .team-member h3 { margin-top: 10px; align-self: end; }
   .team-member p { margin-top: 0; align-self: start; }
   .team-github { grid-column: 2; margin-top: 2px; align-self: start; flex-wrap: wrap; }

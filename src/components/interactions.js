@@ -36,25 +36,22 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
     });
   }
 
-  // Keep previews outside the animated section so their center is always viewport-relative.
+  // Expand the original portrait in its own column, never following the pointer.
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   let activePortrait = null;
   const dismissPortraits = () => {
-    activePortrait?.classList.remove('is-visible');
+    activePortrait?.classList.remove('is-expanded');
     activePortrait = null;
   };
   document.querySelectorAll('.portrait-frame').forEach((frame) => {
-    const preview = frame.querySelector('.portrait-reveal');
-    if (!preview) return;
-    document.body.append(preview);
     const reveal = () => {
-      if (activePortrait === preview) return;
+      if (activePortrait === frame) return;
       dismissPortraits();
-      preview.classList.add('is-visible');
-      activePortrait = preview;
+      frame.classList.add('is-expanded');
+      activePortrait = frame;
     };
     const dismiss = () => {
-      if (activePortrait === preview) dismissPortraits();
+      if (activePortrait === frame) dismissPortraits();
     };
     frame.addEventListener('pointerenter', (event) => {
       if (finePointer.matches && event.pointerType !== 'touch') reveal();
@@ -65,9 +62,7 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
     });
     frame.addEventListener('blur', dismiss);
   });
-  // Scrolling closes the preview instead of chasing the viewport.
   window.addEventListener('resize', dismissPortraits);
-  window.addEventListener('scroll', dismissPortraits, { passive: true });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') dismissPortraits();
   });

@@ -36,6 +36,36 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
     });
   }
 
+  // Position the preview once per entry; never move it with the pointer or scroll.
+  const portraits = [...document.querySelectorAll('.portrait-frame')];
+  function positionPortrait(frame) {
+    const rect = frame.getBoundingClientRect();
+    const height = frame.querySelector('.portrait-reveal').offsetHeight;
+    const center = rect.top + rect.height / 2;
+    const minCenter = 84 + height / 2;
+    const maxCenter = window.innerHeight - 12 - height / 2;
+    const visibleCenter = Math.min(maxCenter, Math.max(center, minCenter));
+    frame.style.setProperty('--portrait-shift', `${visibleCenter - center}px`);
+  }
+  portraits.forEach((frame) => {
+    const reveal = () => {
+      frame.classList.remove('is-portrait-dismissed');
+      positionPortrait(frame);
+    };
+    frame.addEventListener('pointerenter', reveal);
+    frame.addEventListener('focus', reveal);
+  });
+  const dismissPortraits = () => {
+    portraits.filter((frame) => frame.matches(':hover, :focus-visible'))
+      .forEach((frame) => frame.classList.add('is-portrait-dismissed'));
+  };
+  // Scrolling closes the preview instead of chasing the viewport.
+  window.addEventListener('resize', dismissPortraits);
+  window.addEventListener('scroll', dismissPortraits, { passive: true });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') dismissPortraits();
+  });
+
   const serviceSelect = document.getElementById('servico');
   document.querySelectorAll('[data-whatsapp-service]').forEach((link) => {
     const service = link.dataset.whatsappService;

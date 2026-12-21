@@ -114,24 +114,17 @@ p, dd { color: var(--kuro-text-secondary); }
   height: auto;
 }
 
-.orbit-outer {
-  transform-origin: 210px 210px;
-  animation: spinSlow 24s linear infinite;
-}
-
-.orbit-tilt {
-  transform-origin: 210px 210px;
-  animation: pulseStroke 4.5s ease-in-out infinite;
-}
-
-@keyframes spinSlow {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes pulseStroke {
-  0%, 100% { opacity: 0.45; }
-  50% { opacity: 0.95; }
-}
+/* Brand-accurate static fallback, including the same three visual states. */
+.fallback-fox-panel { stroke-width: .45; stroke-opacity: .5; transform-box: fill-box; transform-origin: center; transition: fill .4s ease, stroke-opacity .4s ease, transform .4s ease, filter .4s ease; }
+.fallback-fox-traces { opacity: 0; transition: opacity .4s ease; }
+.fallback-fox-orbit { opacity: .15; transition: opacity .4s ease; }
+.hero-stage[data-fox-mode='lattice'] .fallback-fox-panel { fill: #141638; stroke-opacity: 1; stroke-width: .8; }
+.hero-stage[data-fox-mode='lattice'] .fallback-fox-traces { opacity: .85; }
+.hero-stage[data-fox-mode='lattice'] .fallback-fox-orbit { opacity: .4; }
+.hero-stage[data-fox-mode='quantum'] .fallback-fox-panel { transform: scale(.97); stroke-opacity: .95; filter: drop-shadow(0 0 3px #627aff); }
+.hero-stage[data-fox-mode='quantum'] .fallback-fox-panel.fox-left { transform: translateX(-3px) scale(.97); }
+.hero-stage[data-fox-mode='quantum'] .fallback-fox-panel.fox-right { transform: translateX(3px) scale(.97); }
+.hero-stage[data-fox-mode='quantum'] .fallback-fox-orbit { opacity: 1; }
 
 .stage-hud-top,
 .stage-hud-bottom {

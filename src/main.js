@@ -17,6 +17,7 @@ const stage = document.getElementById('hero-stage');
 const canvas = document.getElementById('kuro-canvas');
 const badge = document.getElementById('scene-status-badge');
 const coordsEl = document.getElementById('scene-coords');
+const hint = document.getElementById('scene-hint');
 const toggle = document.getElementById('toggle-3d-btn');
 const modeButtons = [...document.querySelectorAll('[data-scene-mode]')];
 const webgl = detectWebGLSupport();
@@ -28,6 +29,8 @@ let request = 0;
 function renderState(active, message) {
   stage.dataset.renderMode = active ? 'webgl' : 'fallback';
   badge.textContent = message;
+  if (hint) hint.textContent = active ? 'Arraste para rotacionar' : 'Visualização 2D';
+  canvas.setAttribute('aria-label', active ? 'Raposa 3D da KuroLogic: arraste para rotacionar o emblema' : 'Emblema da raposa KuroLogic em visualização 2D');
   toggle.setAttribute('aria-pressed', String(active));
   toggle.querySelector('.btn-3d-label').textContent = active ? '3D Ativo' : 'Modo 2D';
 }
@@ -69,6 +72,7 @@ toggle.addEventListener('click', () => {
 });
 modeButtons.forEach((button) => button.addEventListener('click', () => {
   activeMode = button.dataset.sceneMode;
+  stage.dataset.foxMode = activeMode;
   modeButtons.forEach((item) => {
     item.classList.toggle('is-active', item === button);
     item.setAttribute('aria-pressed', String(item === button));

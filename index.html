@@ -76,12 +76,12 @@
           <p class="hero-note">Diagnóstico e orçamento antes da execução. Você aprova o serviço e acompanha cada etapa.</p>
         </div>
           <!-- 3D Interactive Stage + 2D SVG/CSS Fallback -->
-          <div class="hero-stage" id="hero-stage" data-render-mode="fallback">
+          <div class="hero-stage" id="hero-stage" data-render-mode="fallback" data-fox-mode="neural">
             <div class="stage-frame">
               <canvas
                 id="kuro-canvas"
                 class="kuro-canvas"
-                aria-label="Escultura 3D interativa kurologic_: arraste para rotacionar o núcleo geométrico"
+                aria-label="Raposa 3D da KuroLogic: arraste para rotacionar o emblema"
                 role="img"
               ></canvas>
 
@@ -90,29 +90,33 @@
                 <svg class="fallback-core" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <defs>
                     <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.34" />
-                      <stop offset="55%" stop-color="#3B6BFF" stop-opacity="0.14" />
+                      <stop offset="0%" stop-color="#7663ff" stop-opacity="0.24" />
                       <stop offset="100%" stop-color="#06051a" stop-opacity="0" />
                     </radialGradient>
-                    <linearGradient id="hexStroke" x1="0%" y1="100%" x2="100%" y2="0%">
-                      <stop offset="0%" stop-color="#3B6BFF" />
-                      <stop offset="50%" stop-color="#7C5CFF" />
-                      <stop offset="100%" stop-color="#B388FF" />
+                    <linearGradient id="foxBlue" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0" stop-color="#173998"/><stop offset="1" stop-color="#3978ff"/>
+                    </linearGradient>
+                    <linearGradient id="foxViolet" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0" stop-color="#4630a3"/><stop offset="1" stop-color="#a26aff"/>
                     </linearGradient>
                   </defs>
-                  <circle cx="210" cy="210" r="185" fill="url(#coreGlow)" />
-                  <circle class="orbit-ring orbit-outer" cx="210" cy="210" r="160" stroke="#A78BFA" stroke-opacity="0.25" stroke-dasharray="6 10" />
-                  <ellipse class="orbit-ring orbit-tilt" cx="210" cy="210" rx="145" ry="62" transform="rotate(-24 210 210)" stroke="url(#hexStroke)" stroke-opacity="0.6" stroke-width="1.4" />
-                  <ellipse class="orbit-ring orbit-tilt-rev" cx="210" cy="210" rx="145" ry="62" transform="rotate(34 210 210)" stroke="#F4F7FB" stroke-opacity="0.22" stroke-width="1" />
-                  <polygon class="core-poly" points="210,92 312,151 312,269 210,328 108,269 108,151" fill="#0B0A24" fill-opacity="0.9" stroke="url(#hexStroke)" stroke-width="2" />
-                  <polygon points="210,126 282,168 282,252 210,294 138,252 138,168" fill="none" stroke="#A78BFA" stroke-opacity="0.45" stroke-width="1.2" />
-                  <line x1="210" y1="92" x2="210" y2="328" stroke="#A78BFA" stroke-opacity="0.16" />
-                  <line x1="108" y1="151" x2="312" y2="269" stroke="#A78BFA" stroke-opacity="0.16" />
-                  <line x1="312" y1="151" x2="108" y2="269" stroke="#A78BFA" stroke-opacity="0.16" />
-                  <circle cx="210" cy="210" r="16" fill="url(#hexStroke)" fill-opacity="0.94" />
-                  <circle cx="312" cy="151" r="4" fill="#A78BFA" />
-                  <circle cx="108" cy="269" r="4" fill="#7C5CFF" />
-                  <circle cx="210" cy="92" r="4" fill="#3B6BFF" />
+                  <circle cx="210" cy="210" r="190" fill="url(#coreGlow)" />
+                  <circle class="fallback-fox-halo" cx="210" cy="210" r="178" stroke="#a78bfa" stroke-opacity=".48" stroke-width="1.3"/>
+                  <ellipse class="fallback-fox-orbit" cx="210" cy="210" rx="188" ry="89" transform="rotate(-30 210 210)" stroke="#3b6bff" stroke-opacity=".64" stroke-dasharray="14 9" />
+                  <g transform="translate(210 210) scale(2.35) translate(-100 -98)">
+                    <polygon class="fallback-fox-panel fox-left" points="56,31 85,60 85,89 56,61" fill="url(#foxBlue)" stroke="#6592ff"/>
+                    <polygon class="fallback-fox-panel fox-right" points="144,31 115,60 115,89 144,61" fill="url(#foxViolet)" stroke="#b388ff"/>
+                    <polygon class="fallback-fox-panel fox-left" points="53,75 65,84 65,98" fill="#2446a8" stroke="#6592ff"/>
+                    <polygon class="fallback-fox-panel fox-right" points="147,75 135,84 135,98" fill="#6138b8" stroke="#b388ff"/>
+                    <polygon class="fallback-fox-panel" points="92,75 100,80 108,75 100,116" fill="#425ef3" stroke="#8298ff"/>
+                    <polygon class="fallback-fox-panel fox-left" points="70,90 90,112 72,105" fill="#8463ff" stroke="#b5a1ff"/>
+                    <polygon class="fallback-fox-panel fox-right" points="130,90 110,112 128,105" fill="#9c6bf3" stroke="#c1a3ff"/>
+                    <polygon class="fallback-fox-panel fox-left" points="62,106 90,122 99.2,165 76,132" fill="url(#foxBlue)" stroke="#6592ff"/>
+                    <polygon class="fallback-fox-panel fox-right" points="138,106 110,122 100.8,165 124,132" fill="url(#foxViolet)" stroke="#b388ff"/>
+                    <g class="fallback-fox-traces" stroke="#b8c6ff" stroke-width=".6" stroke-linejoin="round">
+                      <path d="M60 39 80 61 80 79 60 59Z M140 39 120 61 120 79 140 59Z M60 39 70 60 80 79 M140 39 130 60 120 79 M96 83 100 105 104 83 M67 113 86 126 95 153 80 132Z M133 113 114 126 105 153 120 132Z"/>
+                    </g>
+                  </g>
                 </svg>
               </div>
 
@@ -123,18 +127,18 @@
               </div>
 
               <div class="stage-hud-bottom">
-                <div class="core-modes" role="group" aria-label="Selecionar modo da escultura 3D">
+                <div class="core-modes" role="group" aria-label="Selecionar visualização da raposa KuroLogic">
                   <button type="button" class="mode-pill is-active" data-scene-mode="neural" aria-pressed="true">
-                    Núcleo
+                    Emblema
                   </button>
                   <button type="button" class="mode-pill" data-scene-mode="lattice" aria-pressed="false">
-                    Malha
+                    Circuito
                   </button>
                   <button type="button" class="mode-pill" data-scene-mode="quantum" aria-pressed="false">
-                    Quântico
+                    Energia
                   </button>
                 </div>
-                <span class="hud-hint">Arraste ou mova o cursor</span>
+                <span class="hud-hint" id="scene-hint">Visualização 2D</span>
               </div>
             </div>
           </div>

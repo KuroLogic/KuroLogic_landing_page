@@ -1,34 +1,14 @@
 import * as THREE from 'three';
+import { createFoxModel } from './components/fox-model.js';
 
 const MODE_PRESETS = {
-  neural: {
-    coreScale: 1.0,
-    cageScale: 1.24,
-    wireOpacity: 0.46,
-    ringSpeed: 1.0,
-    accentHex: 0xa78bfa,
-    secondaryHex: 0x3b6bff,
-  },
-  lattice: {
-    coreScale: 0.82,
-    cageScale: 1.42,
-    wireOpacity: 0.78,
-    ringSpeed: 1.45,
-    accentHex: 0x8b6bff,
-    secondaryHex: 0x3b6bff,
-  },
-  quantum: {
-    coreScale: 1.12,
-    cageScale: 1.32,
-    wireOpacity: 0.58,
-    ringSpeed: 1.85,
-    accentHex: 0x3b6bff,
-    secondaryHex: 0xa78bfa,
-  },
+  neural: { glow: 0.14, ringOpacity: 0.45, orbitOpacity: 0.14, ringSpeed: 0.45, particles: 0.28, accentHex: 0xa78bfa, secondaryHex: 0x3b6bff },
+  lattice: { glow: 0.09, ringOpacity: 0.65, orbitOpacity: 0.3, ringSpeed: 0.8, particles: 0.42, accentHex: 0x9b8bff, secondaryHex: 0x3b6bff },
+  quantum: { glow: 0.45, ringOpacity: 0.80, orbitOpacity: 0.78, ringSpeed: 1.45, particles: 0.65, accentHex: 0xb388ff, secondaryHex: 0x3b6bff },
 };
 
 /**
- * Initializes the lightweight interactive kurologic_ 3D core scene.
+ * Initializes the interactive KuroLogic three-dimensional fox emblem.
  * Designed for 60 FPS on desktop & mobile, with auto-pause and full disposal.
  */
 export function createKuroScene({ canvas, container, onCoords, onContextLost }) {
@@ -42,95 +22,89 @@ export function createKuroScene({ canvas, container, onCoords, onContextLost }) 
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.1;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-  camera.position.set(0, 0, 5.4);
+  camera.position.set(0, 0, 7.5);
 
   // Lighting tailored to obsidian + cyan/violet kurologic_ palette
-  const ambientLight = new THREE.AmbientLight(0xe0d8ff, 0.45);
+  const ambientLight = new THREE.AmbientLight(0xe4ddff, 0.86);
   scene.add(ambientLight);
 
-  const keyLight = new THREE.DirectionalLight(0xa78bfa, 2.4);
+  const keyLight = new THREE.DirectionalLight(0xe1d9ff, 2.15);
   keyLight.position.set(4, 3.5, 4);
   scene.add(keyLight);
 
-  const rimLight = new THREE.PointLight(0x3b6bff, 4.4, 16);
+  const rimLight = new THREE.PointLight(0x3b6bff, 8.2, 16);
   rimLight.position.set(-3.5, -2.5, 2.5);
   scene.add(rimLight);
 
-  const coreLight = new THREE.PointLight(0xa78bfa, 2.6, 8);
+  const coreLight = new THREE.PointLight(0xa78bfa, 3.2, 8);
   coreLight.position.set(0, 0, 1.8);
   scene.add(coreLight);
 
   const root = new THREE.Group();
   scene.add(root);
 
-  // 1. Obsidian faceted inner monolith
-  const coreGeo = new THREE.IcosahedronGeometry(1.12, 1);
-  const coreMat = new THREE.MeshStandardMaterial({
-    color: 0x0b0a24,
-    metalness: 0.88,
-    roughness: 0.22,
-    flatShading: true,
-    emissive: 0x120a3a,
-    emissiveIntensity: 0.75,
-  });
-  const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-  root.add(coreMesh);
+  const fox = createFoxModel();
+  root.add(fox.group);
 
-  // 2. Precision geometric wireframe cage
-  const cageGeo = new THREE.IcosahedronGeometry(1.38, 1);
-  const cageEdges = new THREE.EdgesGeometry(cageGeo);
-  const cageMat = new THREE.LineBasicMaterial({
-    color: 0xa78bfa,
-    transparent: true,
-    opacity: 0.42,
+  // Procedural soft halo behind the emblem, especially visible in energy mode.
+  const glowSize = 64;
+  const glowPixels = new Uint8Array(glowSize * glowSize * 4);
+  for (let y = 0; y < glowSize; y++) {
+    for (let x = 0; x < glowSize; x++) {
+      const r = Math.hypot((x + 0.5) / glowSize * 2 - 1, (y + 0.5) / glowSize * 2 - 1);
+      const alpha = Math.max(0, 1 - r);
+      glowPixels.set([255, 255, 255, Math.round(alpha ** 2.4 * 255)], (y * glowSize + x) * 4);
+    }
+  }
+  const glowTexture = new THREE.DataTexture(glowPixels, glowSize, glowSize);
+  glowTexture.needsUpdate = true;
+  glowTexture.magFilter = THREE.LinearFilter;
+  glowTexture.minFilter = THREE.LinearFilter;
+  const glowMat = new THREE.SpriteMaterial({
+    map: glowTexture, color: 0x7563ff, opacity: 0.14, transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false,
   });
-  const cageLines = new THREE.LineSegments(cageEdges, cageMat);
-  root.add(cageLines);
+  const glow = new THREE.Sprite(glowMat);
+  glow.position.z = -0.85;
+  glow.scale.set(5.8, 5.8, 1);
+  scene.add(glow);
 
-  // 3. Dual gyroscopic orbital rings
-  const ringGeo1 = new THREE.TorusGeometry(1.92, 0.014, 12, isMobile ? 64 : 96);
-  const ringMat1 = new THREE.MeshBasicMaterial({
-    color: 0xa78bfa,
-    transparent: true,
-    opacity: 0.55,
-  });
+  // A circular halo echoes the original KuroLogic mark; the energy mode
+  // brings out its second orbital arc and travelling nodes.
+  const ringGeo1 = new THREE.TorusGeometry(2.12, 0.012, 8, isMobile ? 64 : 96);
+  const ringMat1 = new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.45, depthWrite: false });
   const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
-  ring1.rotation.x = Math.PI * 0.36;
-  ring1.rotation.y = Math.PI * 0.14;
+  ring1.position.z = -0.52;
+  ring1.rotation.x = 0.14;
   root.add(ring1);
 
-  const ringGeo2 = new THREE.TorusGeometry(2.22, 0.01, 12, isMobile ? 64 : 96);
-  const ringMat2 = new THREE.MeshBasicMaterial({
-    color: 0x3b6bff,
-    transparent: true,
-    opacity: 0.5,
-  });
+  const ringGeo2 = new THREE.TorusGeometry(2.24, 0.014, 8, isMobile ? 64 : 96, Math.PI * 1.35);
+  const ringMat2 = new THREE.MeshBasicMaterial({ color: 0x3b6bff, transparent: true, opacity: 0.14, depthWrite: false });
   const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
-  ring2.rotation.x = -Math.PI * 0.28;
+  ring2.position.z = -0.33;
+  ring2.rotation.x = Math.PI * 0.28;
   ring2.rotation.z = Math.PI * 0.2;
   root.add(ring2);
 
-  // 4. Floating data nodes on orbital perimeter
-  const nodeGeo = new THREE.OctahedronGeometry(0.08, 0);
-  const nodeMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa });
+  const nodeGeo = new THREE.OctahedronGeometry(0.047, 0);
+  const nodeMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.45 });
   const nodePivot = new THREE.Group();
-  const nodeAngles = [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3];
-  for (const angle of nodeAngles) {
+  for (const angle of [0, Math.PI * 2 / 3, Math.PI * 4 / 3]) {
     const node = new THREE.Mesh(nodeGeo, nodeMat);
-    node.position.set(Math.cos(angle) * 1.92, Math.sin(angle) * 1.92, 0);
+    node.position.set(Math.cos(angle) * 2.12, Math.sin(angle) * 2.12, 0);
     nodePivot.add(node);
   }
   ring1.add(nodePivot);
 
   // 5. Lightweight spatial particle lattice
-  const particleCount = isMobile ? 90 : 180;
+  const particleCount = isMobile ? 55 : 110;
   const positions = new Float32Array(particleCount * 3);
   for (let i = 0; i < particleCount; i++) {
-    const radius = 2.1 + Math.random() * 1.65;
+    const radius = 2.25 + Math.random() * 1.0;
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
     positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
@@ -141,14 +115,15 @@ export function createKuroScene({ canvas, container, onCoords, onContextLost }) 
   particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   const particleMat = new THREE.PointsMaterial({
     color: 0xd8ccff,
-    size: isMobile ? 0.035 : 0.028,
+    size: isMobile ? 0.026 : 0.023,
     transparent: true,
-    opacity: 0.65,
+    opacity: 0.28,
   });
   const particles = new THREE.Points(particleGeo, particleMat);
   scene.add(particles);
 
   // Interactive state
+  let currentMode = 'neural';
   let currentPreset = MODE_PRESETS.neural;
   const targetAccent = new THREE.Color(currentPreset.accentHex);
   const targetSecondary = new THREE.Color(currentPreset.secondaryHex);
@@ -211,6 +186,10 @@ export function createKuroScene({ canvas, container, onCoords, onContextLost }) 
     }
   }
 
+  function onPointerLeave() {
+    if (!isDragging) { pointerX = 0; pointerY = 0; onCoords?.(0, 0); }
+  }
+
   function onPointerDown(e) {
     if (!e.isPrimary || e.button !== 0) return;
     isDragging = true;
@@ -268,6 +247,7 @@ export function createKuroScene({ canvas, container, onCoords, onContextLost }) 
 
   canvas.addEventListener('pointermove', onPointerMove, { passive: true });
   canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointerleave', onPointerLeave);
   canvas.addEventListener('pointerup', onPointerUp);
   canvas.addEventListener('pointercancel', onPointerUp);
   canvas.addEventListener('webglcontextlost', handleContextLost);
@@ -294,41 +274,30 @@ export function createKuroScene({ canvas, container, onCoords, onContextLost }) 
       userRotY += dragVelY * frames;
     }
 
-    // Smoothly interpolate toward active mode preset
+    // Morph the same dimensional fox through the emblem, circuit and energy states.
     const lerpFactor = Math.min(1, dt * 4.5);
-    coreMesh.scale.setScalar(
-      THREE.MathUtils.lerp(coreMesh.scale.x, currentPreset.coreScale, lerpFactor)
-    );
-    cageLines.scale.setScalar(
-      THREE.MathUtils.lerp(cageLines.scale.x, currentPreset.cageScale, lerpFactor)
-    );
-    cageMat.opacity = THREE.MathUtils.lerp(cageMat.opacity, currentPreset.wireOpacity, lerpFactor);
-    cageMat.color.lerp(targetAccent, lerpFactor);
+    clickEnergy *= Math.exp(-dt * 4.2);
+    fox.update(currentMode, elapsed, lerpFactor, clickEnergy);
+    glowMat.opacity = THREE.MathUtils.lerp(glowMat.opacity, currentPreset.glow + clickEnergy * 0.14, lerpFactor);
+    ringMat1.opacity = THREE.MathUtils.lerp(ringMat1.opacity, currentPreset.ringOpacity, lerpFactor);
+    ringMat2.opacity = THREE.MathUtils.lerp(ringMat2.opacity, currentPreset.orbitOpacity, lerpFactor);
+    nodeMat.opacity = THREE.MathUtils.lerp(nodeMat.opacity, currentPreset.ringOpacity, lerpFactor);
     ringMat1.color.lerp(targetAccent, lerpFactor);
     nodeMat.color.lerp(targetAccent, lerpFactor);
-    keyLight.color.lerp(targetAccent, lerpFactor);
     ringMat2.color.lerp(targetSecondary, lerpFactor);
     rimLight.color.lerp(targetSecondary, lerpFactor);
 
-    // Core & rings orbital motion
-    coreMesh.rotation.y += dt * 0.28 * currentPreset.ringSpeed;
-    coreMesh.rotation.x += dt * 0.14 * currentPreset.ringSpeed;
-    cageLines.rotation.y -= dt * 0.18 * currentPreset.ringSpeed;
-    cageLines.rotation.z += dt * 0.1 * currentPreset.ringSpeed;
+    ring1.rotation.z += dt * 0.24 * currentPreset.ringSpeed;
+    ring2.rotation.z -= dt * 0.32 * currentPreset.ringSpeed;
+    particles.rotation.y += dt * 0.045;
+    particles.scale.setScalar(1 + clickEnergy * 0.24);
+    particleMat.opacity = THREE.MathUtils.lerp(particleMat.opacity, currentPreset.particles, lerpFactor);
+    coreLight.intensity = 3.2 + clickEnergy * 1.4;
 
-    ring1.rotation.z += dt * 0.36 * currentPreset.ringSpeed;
-    ring2.rotation.y -= dt * 0.25 * currentPreset.ringSpeed;
-    particles.rotation.y += dt * 0.06;
-    particles.rotation.x = Math.sin(elapsed * 0.25) * 0.08;
-    clickEnergy *= Math.exp(-dt * 4.2);
-    particles.scale.setScalar(1 + clickEnergy * 0.58);
-    particleMat.opacity = 0.65 - clickEnergy * 0.48;
-    coreLight.intensity = 2.6 + clickEnergy * 2.4;
-
-    // Gentle floating breath + pointer parallax + user drag
-    root.position.y = Math.sin(elapsed * 1.4) * 0.08;
-    root.rotation.y = THREE.MathUtils.lerp(root.rotation.y, pointerX * 0.42 + userRotY, 0.08);
-    root.rotation.x = THREE.MathUtils.lerp(root.rotation.x, -pointerY * 0.32 + userRotX, 0.08);
+    // Keep the logo recognizable at rest; drag reveals actual thickness and depth.
+    root.position.y = Math.sin(elapsed * 1.15) * 0.045;
+    root.rotation.y = THREE.MathUtils.lerp(root.rotation.y, pointerX * 0.19 + userRotY + Math.sin(elapsed * 0.65) * 0.11, 0.08);
+    root.rotation.x = THREE.MathUtils.lerp(root.rotation.x, -pointerY * 0.14 + userRotX + Math.sin(elapsed * 0.48) * 0.045, 0.08);
 
     renderer.render(scene, camera);
   }
@@ -352,6 +321,7 @@ export function createKuroScene({ canvas, container, onCoords, onContextLost }) 
     setMode(modeName) {
       const preset = MODE_PRESETS[modeName];
       if (!preset) return;
+      currentMode = modeName;
       currentPreset = preset;
       targetAccent.setHex(preset.accentHex);
       targetSecondary.setHex(preset.secondaryHex);
@@ -363,16 +333,15 @@ export function createKuroScene({ canvas, container, onCoords, onContextLost }) 
       intersectionObserver.disconnect();
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointerleave', onPointerLeave);
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('pointercancel', onPointerUp);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
 
-      coreGeo.dispose();
-      coreMat.dispose();
-      cageGeo.dispose();
-      cageEdges.dispose();
-      cageMat.dispose();
+      fox.dispose();
+      glowMat.dispose();
+      glowTexture.dispose();
       ringGeo1.dispose();
       ringMat1.dispose();
       ringGeo2.dispose();

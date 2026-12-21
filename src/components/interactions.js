@@ -36,29 +36,35 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
     });
   }
 
-  // Position the preview once per entry; never move it with the pointer or scroll.
-  const portraits = [...document.querySelectorAll('.portrait-frame')];
-  function positionPortrait(frame) {
-    const rect = frame.getBoundingClientRect();
-    const height = frame.querySelector('.portrait-reveal').offsetHeight;
-    const center = rect.top + rect.height / 2;
-    const minCenter = 84 + height / 2;
-    const maxCenter = window.innerHeight - 12 - height / 2;
-    const visibleCenter = Math.min(maxCenter, Math.max(center, minCenter));
-    frame.style.setProperty('--portrait-shift', `${visibleCenter - center}px`);
-  }
-  portraits.forEach((frame) => {
-    const reveal = () => {
-      frame.classList.remove('is-portrait-dismissed');
-      positionPortrait(frame);
-    };
-    frame.addEventListener('pointerenter', reveal);
-    frame.addEventListener('focus', reveal);
-  });
+  // Keep previews outside the animated section so their center is always viewport-relative.
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  let activePortrait = null;
   const dismissPortraits = () => {
-    portraits.filter((frame) => frame.matches(':hover, :focus-visible'))
-      .forEach((frame) => frame.classList.add('is-portrait-dismissed'));
+    activePortrait?.classList.remove('is-visible');
+    activePortrait = null;
   };
+  document.querySelectorAll('.portrait-frame').forEach((frame) => {
+    const preview = frame.querySelector('.portrait-reveal');
+    if (!preview) return;
+    document.body.append(preview);
+    const reveal = () => {
+      if (activePortrait === preview) return;
+      dismissPortraits();
+      preview.classList.add('is-visible');
+      activePortrait = preview;
+    };
+    const dismiss = () => {
+      if (activePortrait === preview) dismissPortraits();
+    };
+    frame.addEventListener('pointerenter', (event) => {
+      if (finePointer.matches && event.pointerType !== 'touch') reveal();
+    });
+    frame.addEventListener('pointerleave', dismiss);
+    frame.addEventListener('focus', () => {
+      if (frame.matches(':focus-visible')) reveal();
+    });
+    frame.addEventListener('blur', dismiss);
+  });
   // Scrolling closes the preview instead of chasing the viewport.
   window.addEventListener('resize', dismissPortraits);
   window.addEventListener('scroll', dismissPortraits, { passive: true });

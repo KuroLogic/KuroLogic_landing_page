@@ -143,7 +143,7 @@ function initProductFlip(reducedMotion) {
   rotor.className = 'kuro-product-rotor';
   const front = document.createElement('div');
   front.className = 'kuro-product-face kuro-product-front';
-  front.setAttribute('aria-hidden', 'true');
+  front.setAttribute('aria-hidden', 'false');
   front.append(...visual.children);
 
   const back = document.createElement('div');
@@ -177,6 +177,7 @@ function initProductFlip(reducedMotion) {
   toggle.addEventListener('click', () => {
     const flipped = visual.classList.toggle('is-flipped');
     toggle.setAttribute('aria-pressed', String(flipped));
+    front.setAttribute('aria-hidden', String(flipped));
     back.setAttribute('aria-hidden', String(!flipped));
     toggle.querySelector('.kuro-product-toggle-caption').textContent = flipped ? 'Voltar' : 'Girar';
   });

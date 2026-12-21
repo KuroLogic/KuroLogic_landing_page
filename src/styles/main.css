@@ -327,8 +327,8 @@ p, dd { color: var(--kuro-text-secondary); }
 .card p { font-size: .94rem; }
 .kuro-cylinder { margin: 0 0 38px; }
 .case-visual { position: relative; aspect-ratio: 16 / 10; min-height: 248px; border-radius: var(--radius-lg); background: linear-gradient(145deg, #100d2b, #0a0922); border: 1px solid var(--kuro-border); }
-.case-visual .media-empty { height: 100%; min-height: 0; aspect-ratio: auto; }
-.kuro-product-front .media-empty { height: calc(100% - 35px); }
+.case-visual .case-screenshot { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: var(--radius-md); }
+.kuro-product-front .case-screenshot { height: calc(100% - 35px); }
 .btn-ghost { display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid var(--kuro-border-strong); color: var(--kuro-text-secondary); border-radius: var(--radius-sm); background: #ffffff06; font-family: var(--font-mono); font-size: .75rem; }
 .btn-ghost:hover { color: var(--kuro-text); border-color: var(--kuro-border-accent); }
 .status-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--kuro-emerald); box-shadow: 0 0 8px var(--kuro-emerald); }

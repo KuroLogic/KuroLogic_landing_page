@@ -1,4 +1,4 @@
-import { buildWhatsAppUrl, getWhatsAppNumber, submitBriefing } from '../services/api.js';
+import { buildWhatsAppUrl, getWhatsAppNumber, PROJECT_TYPES, submitBriefing } from '../services/api.js';
 
 /** Validate the contact request without making a network call. */
 export function validateContactForm(values) {
@@ -6,9 +6,11 @@ export function validateContactForm(values) {
   const nome = (values.nome || '').trim();
   const email = (values.email || '').trim();
   const mensagem = (values.mensagem || '').trim();
+  const servico = (values.servico || '').trim();
 
   if (nome.length < 2) errors.nome = 'Informe seu nome.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Informe um e-mail válido.';
+  if (!Object.values(PROJECT_TYPES).includes(servico)) errors.servico = 'Selecione o tipo de projeto.';
   if (mensagem.length < 12) errors.mensagem = 'Descreva o que você precisa com pelo menos 12 caracteres.';
   return { valid: Object.keys(errors).length === 0, errors };
 }
@@ -79,13 +81,16 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
       const label = link.querySelector('.contact-label');
       if (label && link.dataset.whatsappLabel) label.textContent = link.dataset.whatsappLabel;
       link.dataset.contactChannel = 'whatsapp';
-      link.setAttribute('aria-label', link.textContent.trim().replace(/[↗]/g, '').trim() + (link.dataset.whatsappLabel ? '' : ' pelo WhatsApp'));
+      link.setAttribute('aria-label', link.getAttribute('aria-label') ? link.getAttribute('aria-label') + ' pelo WhatsApp' : link.textContent.trim().replace(/[↗]/g, '').trim() + (link.dataset.whatsappLabel ? '' : ' pelo WhatsApp'));
     } else {
       // Until a real business number is configured, no link sends a customer
       // to the wrong person. The same controls lead to the contact form.
       link.dataset.contactChannel = 'form';
       link.addEventListener('click', () => {
-        if (serviceSelect) serviceSelect.value = service === 'software' ? 'Sites e aplicativos' : 'Manutenção de computadores';
+        if (serviceSelect && Object.hasOwn(PROJECT_TYPES, service)) {
+          serviceSelect.value = PROJECT_TYPES[service];
+          serviceSelect.dispatchEvent(new Event('change'));
+        }
       });
     }
   });
@@ -103,13 +108,14 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
   const fields = [
     { input: nomeInput, errorEl: document.getElementById('erro-nome'), key: 'nome' },
     { input: emailInput, errorEl: document.getElementById('erro-email'), key: 'email' },
+    { input: serviceSelect, errorEl: document.getElementById('erro-servico'), key: 'servico' },
     { input: msgInput, errorEl: document.getElementById('erro-mensagem'), key: 'mensagem' },
   ];
 
   const values = () => ({
     nome: (nomeInput?.value || '').trim(),
     email: (emailInput?.value || '').trim(),
-    servico: form.elements.namedItem('servico')?.value || 'Outro serviço',
+    servico: serviceSelect?.value || '',
     mensagem: (msgInput?.value || '').trim(),
   });
 
@@ -119,7 +125,7 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
   }
 
   for (const field of fields) {
-    field.input?.addEventListener('input', () => {
+    field.input?.addEventListener(field.key === 'servico' ? 'change' : 'input', () => {
       if (field.input.getAttribute('aria-invalid') === 'true') {
         updateField(field, validateContactForm(values()).errors[field.key] || '');
       }

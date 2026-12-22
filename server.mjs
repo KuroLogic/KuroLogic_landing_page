@@ -3,6 +3,7 @@ import http from 'node:http';
 import { readFile, appendFile, mkdir } from 'node:fs/promises';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PROJECT_TYPES } from './src/services/api.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -24,8 +25,8 @@ export function validar(p) {
   const d = { nome: s(p?.nome), email: s(p?.email), servico: s(p?.servico), mensagem: s(p?.mensagem) };
   if (d.nome.length < 2) return { error: 'Informe seu nome.' };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return { error: 'E-mail inválido.' };
-  if (!d.servico) return { error: 'Selecione um serviço.' };
-  if (d.mensagem.length < 12) return { error: 'Descreva o serviço (mín. 12 caracteres).' };
+  if (!Object.values(PROJECT_TYPES).includes(d.servico)) return { error: 'Selecione o tipo de projeto.' };
+  if (d.mensagem.length < 12) return { error: 'Descreva o projeto (mín. 12 caracteres).' };
   return { data: d };
 }
 

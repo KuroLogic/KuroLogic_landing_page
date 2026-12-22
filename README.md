@@ -2,7 +2,7 @@
 
 ![KuroLogic](docs/banner.svg)
 
-Site institucional da KuroLogic, empresa de Ananindeua e Belém (PA) que atua com manutenção de computadores, suporte de TI e desenvolvimento de sites, sistemas e aplicativos. O atendimento para software também é remoto.
+Site institucional da KuroLogic, empresa de tecnologia com origem em Belém e Ananindeua (PA). O foco é desenvolvimento de software personalizado, sites, plataformas web, aplicativos, sistemas de gestão, inteligência artificial, automação, integração de sistemas e consultoria tecnológica, com atendimento também remoto.
 
 ## Site
 

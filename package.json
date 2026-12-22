@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Site comercial KuroLogic — manutenção de computadores, TI e software",
+  "description": "Site institucional KuroLogic — desenvolvimento de software, IA e soluções digitais",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

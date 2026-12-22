@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { detectWebGLSupport, resolveRenderMode } from '../src/utils/webgl.js';
 import { validateContactForm } from '../src/components/interactions.js';
 import {
+  PROJECT_TYPES,
   getApiBaseUrl,
   buildWhatsAppUrl,
   getWhatsAppNumber,
@@ -64,10 +65,12 @@ test('validateContactForm valida campos obrigatórios corretamente', () => {
   assert.ok(invalid.errors.nome);
   assert.ok(invalid.errors.email);
   assert.ok(invalid.errors.mensagem);
+  assert.ok(invalid.errors.servico);
 
   const valid = validateContactForm({
     nome: 'Marina Costa',
     email: 'marina@empresa.com',
+    servico: PROJECT_TYPES.web,
     mensagem: 'Precisamos de um site comercial 3D futurista para o lançamento.',
   });
   assert.equal(valid.valid, true);
@@ -76,14 +79,17 @@ test('validateContactForm valida campos obrigatórios corretamente', () => {
 
 test('WhatsApp normaliza números brasileiros e gera mensagens por serviço sem inventar telefone', () => {
   const number = '91912345678'; // número de exemplo usado apenas neste teste
-  const hardware = new URL(buildWhatsAppUrl(number, 'hardware'));
+  const generic = new URL(buildWhatsAppUrl(number));
   const software = new URL(buildWhatsAppUrl('+55 (91) 91234-5678', 'software'));
-  assert.equal(hardware.origin, 'https://wa.me');
-  assert.equal(hardware.pathname, '/5591912345678');
-  assert.equal(software.pathname, hardware.pathname);
-  assert.match(hardware.searchParams.get('text'), /manutenção de computador/);
-  assert.match(software.searchParams.get('text'), /site ou aplicativo/);
-  assert.equal(buildWhatsAppUrl('', 'hardware'), null);
+  assert.equal(generic.origin, 'https://wa.me');
+  assert.equal(generic.pathname, '/5591912345678');
+  assert.equal(software.pathname, generic.pathname);
+  assert.equal(generic.searchParams.get('text'), 'Olá, KuroLogic! Gostaria de conversar sobre o desenvolvimento de uma solução tecnológica para meu projeto ou empresa.');
+  for (const [key, label] of Object.entries(PROJECT_TYPES)) {
+    const url = new URL(buildWhatsAppUrl(number, key));
+    assert.ok(url.searchParams.get('text').includes(label.toLowerCase()));
+  }
+  assert.equal(buildWhatsAppUrl('', 'web'), null);
   assert.equal(buildWhatsAppUrl('abc123', 'software'), null);
   assert.equal(buildWhatsAppUrl(number, 'desconhecido'), null);
   assert.equal(getWhatsAppNumber({}), '');
@@ -97,7 +103,7 @@ test('api client trata sucesso, 404 (back-end ausente), erro HTTP e falha de red
   const samplePayload = {
     nome: 'Marina Costa',
     email: 'marina@empresa.com',
-    servico: 'Site Comercial 3D',
+    servico: PROJECT_TYPES.web,
     mensagem: 'Projeto institucional 3D com WebGL.',
   };
 
@@ -162,7 +168,7 @@ test('api client trata sucesso, 404 (back-end ausente), erro HTTP e falha de red
 });
 
 test('site estático envia uma solicitação diretamente ao Web3Forms, sem redirecionamento', async () => {
-  const payload = { nome: 'Cliente Teste', email: 'cliente@example.com', servico: 'Sites e aplicativos', mensagem: 'Solicitação de teste do formulário.' };
+  const payload = { nome: 'Cliente Teste', email: 'cliente@example.com', servico: PROJECT_TYPES.web, mensagem: 'Solicitação de teste do formulário.' };
   let requests = 0;
   const response = await submitBriefing({ ...payload, redirect: 'https://example.com', access_key: 'injetada' }, {
     baseUrl: '', staticSite: true, web3formsAccessKey: 'public-test-form-id',
@@ -187,7 +193,7 @@ test('site estático envia uma solicitação diretamente ao Web3Forms, sem redir
 });
 
 test('Web3Forms não confirma entrega com resposta falsa, erro HTTP ou HTML inesperado', async () => {
-  const payload = { nome: 'Cliente Teste', email: 'cliente@example.com', servico: 'Outro serviço', mensagem: 'Solicitação de teste do formulário.' };
+  const payload = { nome: 'Cliente Teste', email: 'cliente@example.com', servico: PROJECT_TYPES.other, mensagem: 'Solicitação de teste do formulário.' };
   const options = { baseUrl: '', staticSite: true, web3formsAccessKey: 'public-test-form-id' };
   for (const response of [
     new Response(JSON.stringify({ success: false }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
@@ -203,16 +209,23 @@ test('Web3Forms não confirma entrega com resposta falsa, erro HTTP ou HTML ines
   assert.equal(trapRequests, 0);
 });
 
-test('index.html apresenta serviços regionais, processos, equipe, portfólio e canais reais sem métricas fictícias', () => {
+test('index.html apresenta soluções digitais, processos, equipe, portfólio e canais reais sem métricas fictícias', () => {
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   assert.match(html, /lang="pt-BR"/);
   assert.match(html, /class="skip-link"/);
   assert.match(html, /href="\.\/src\/styles\/main\.css"/);
   assert.match(html, /src="\.\/src\/main\.js"/);
   assert.match(html, /class="brand-mark kuro-wolf-logo"/);
-  assert.match(html, /Manutenção de computadores/);
-  assert.match(html, /Ananindeua e Belém/);
-  assert.match(html, /atendimento remoto para software/);
+  assert.match(html, /Tecnologia que transforma/);
+  assert.match(html, /Belém e Ananindeua/);
+  assert.match(html, /Atendimento remoto/);
+  assert.equal((html.match(/<article class="card">/g) || []).length, 6);
+  assert.match(html, /id="inovacao"/);
+  assert.match(html, /<option value="" disabled selected>Selecione o tipo de projeto<\/option>/);
+  const selected = [...html.matchAll(/<option value="([^"]+)">/g)].map(match => match[1]);
+  assert.deepEqual(new Set(selected), new Set(Object.values(PROJECT_TYPES)));
+  assert.equal(selected.length, 9);
+  assert.equal((html.match(/<li><div><strong>/g) || []).length, 4);
   assert.match(html, /id="processo"/);
   assert.match(html, /id="equipe"/);
   assert.match(html, /Leonam/);
@@ -223,7 +236,7 @@ test('index.html apresenta serviços regionais, processos, equipe, portfólio e 
   for (const label of ['Problema', 'O que foi feito', 'Resultado']) {
     assert.ok(html.includes('<dt>' + label + '</dt>'));
   }
-  assert.match(html, /data-whatsapp-service="hardware"/);
+  assert.match(html, /data-whatsapp-service="project"/);
   assert.match(html, /data-whatsapp-service="software"/);
   assert.match(html, /mailto:kurologicpa@gmail.com/);
   assert.match(html, /instagram.com\/kurologic_\//);
@@ -276,15 +289,21 @@ test('build de produção gera dist/index.html com CSS acessível sem crossorigi
   assert.doesNotMatch(distHtml, /Frame Budget|Uptime/i);
 });
 
-test('server.mjs valida payload de briefing para novos serviços (software, hardware e IA via CLI)', () => {
+test('server.mjs valida as nove categorias de projeto', () => {
   const ok = validarBriefingServer({
     nome: 'Carlos Silva',
     email: 'carlos@empresa.com.br',
-    servico: 'Integração de IA via CLI',
+    servico: PROJECT_TYPES.ai,
     mensagem: 'Precisamos integrar agentes no nosso fluxo de desenvolvimento.',
   });
   assert.equal(ok.error, undefined);
-  assert.equal(ok.data.servico, 'Integração de IA via CLI');
+  assert.equal(ok.data.servico, PROJECT_TYPES.ai);
+  for (const servico of Object.values(PROJECT_TYPES)) {
+    assert.equal(validarBriefingServer({ ...ok.data, servico }).error, undefined);
+    assert.equal(validateContactForm({ ...ok.data, servico }).valid, true);
+  }
+  assert.ok(validarBriefingServer({ ...ok.data, servico: 'inválido' }).error);
+  assert.equal(validateContactForm({ ...ok.data, servico: '' }).valid, false);
 
   const bad = validarBriefingServer({ nome: 'A', email: 'x', servico: '', mensagem: 'curta' });
   assert.ok(bad.error);

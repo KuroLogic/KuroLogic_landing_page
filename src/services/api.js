@@ -10,19 +10,29 @@ export function getWhatsAppNumber(env = import.meta.env || {}) {
   return String(env?.VITE_WHATSAPP_NUMBER || '').trim();
 }
 
-const WHATSAPP_MESSAGES = {
-  hardware: 'Olá, KuroLogic! Gostaria de solicitar um orçamento de manutenção de computador ou suporte de TI.',
-  software: 'Olá, KuroLogic! Gostaria de solicitar um orçamento para desenvolver um site ou aplicativo.',
-};
+export const PROJECT_TYPES = Object.freeze({
+  software: 'Desenvolvimento de software',
+  web: 'Sites e plataformas web',
+  apps: 'Desenvolvimento de aplicativos',
+  ai: 'Inteligência artificial',
+  automation: 'Automação de processos',
+  management: 'Sistemas de gestão',
+  integration: 'Integração de sistemas',
+  consulting: 'Consultoria tecnológica',
+  other: 'Outros projetos',
+});
+
+const DEFAULT_WHATSAPP_MESSAGE = 'Olá, KuroLogic! Gostaria de conversar sobre o desenvolvimento de uma solução tecnológica para meu projeto ou empresa.';
 
 /** Build a wa.me URL only with a valid Brazilian phone format and known service. */
-export function buildWhatsAppUrl(number, service) {
+export function buildWhatsAppUrl(number, service = 'project') {
   const raw = String(number || '').trim();
-  if (!raw || !/^[+\d\s().-]+$/.test(raw) || !Object.prototype.hasOwnProperty.call(WHATSAPP_MESSAGES, service)) return null;
+  if (!raw || !/^[+\d\s().-]+$/.test(raw) || (service !== 'project' && !Object.prototype.hasOwnProperty.call(PROJECT_TYPES, service))) return null;
   let digits = raw.replace(/\D/g, '');
   if (/^\d{10,11}$/.test(digits)) digits = '55' + digits;
   if (!/^55[1-9]\d{9,10}$/.test(digits)) return null;
-  return `https://wa.me/${digits}?text=${encodeURIComponent(WHATSAPP_MESSAGES[service])}`;
+  const message = service === 'project' ? DEFAULT_WHATSAPP_MESSAGE : `Olá, KuroLogic! Gostaria de conversar sobre um projeto de ${PROJECT_TYPES[service].toLowerCase()}.`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
 

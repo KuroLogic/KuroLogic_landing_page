@@ -62,6 +62,9 @@ function initServiceCylinder(reducedMotion) {
       const selected = index === current;
       card.classList.toggle('is-current', selected);
       card.setAttribute('aria-hidden', String(!selected));
+      card.querySelectorAll('a, button').forEach((control) => {
+        control.tabIndex = selected ? 0 : -1;
+      });
     });
     [...dots.children].forEach((dot, index) => {
       if (index === current) dot.setAttribute('aria-current', 'true');

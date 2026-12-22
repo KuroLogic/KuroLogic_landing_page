@@ -8,7 +8,6 @@ import { detectWebGLSupport, resolveRenderMode } from '../src/utils/webgl.js';
 import { validateContactForm } from '../src/components/interactions.js';
 import {
   getApiBaseUrl,
-  buildBriefingMailto,
   buildWhatsAppUrl,
   getWhatsAppNumber,
   submitBriefing,
@@ -102,15 +101,11 @@ test('api client trata sucesso, 404 (back-end ausente), erro HTTP e falha de red
     mensagem: 'Projeto institucional 3D com WebGL.',
   };
 
-  const mailto = buildBriefingMailto(samplePayload);
-  assert.match(mailto, /^mailto:kurologicpa@gmail\.com\?subject=/);
-  assert.match(mailto, /Site%20Comercial%203D/);
-
   const staticRes = await submitBriefing(samplePayload, {
-    baseUrl: '', staticSite: true,
+    baseUrl: '', staticSite: true, web3formsAccessKey: '',
     fetchImpl: async () => { throw new Error('Site estático não deve chamar a API'); },
   });
-  assert.equal(staticRes.code, 'email_only');
+  assert.equal(staticRes.code, 'not_configured');
 
   const okRes = await submitBriefing(samplePayload, {
     baseUrl: 'http://127.0.0.1:3001',
@@ -164,6 +159,48 @@ test('api client trata sucesso, 404 (back-end ausente), erro HTTP e falha de red
 
   const noCases = await fetchCases({ baseUrl: '' });
   assert.equal(noCases, null);
+});
+
+test('site estático envia uma solicitação diretamente ao Web3Forms, sem redirecionamento', async () => {
+  const payload = { nome: 'Cliente Teste', email: 'cliente@example.com', servico: 'Sites e aplicativos', mensagem: 'Solicitação de teste do formulário.' };
+  let requests = 0;
+  const response = await submitBriefing({ ...payload, redirect: 'https://example.com', access_key: 'injetada' }, {
+    baseUrl: '', staticSite: true, web3formsAccessKey: 'public-test-form-id',
+    fetchImpl: async (url, init) => {
+      requests++;
+      assert.equal(url, 'https://api.web3forms.com/submit');
+      assert.equal(init.method, 'POST');
+      assert.equal(init.headers.Accept, 'application/json');
+      const body = JSON.parse(init.body);
+      assert.equal(body.access_key, 'public-test-form-id');
+      assert.equal(body.name, payload.nome);
+      assert.equal(body.email, payload.email);
+      assert.equal(body.servico, payload.servico);
+      assert.equal(body.message, payload.mensagem);
+      assert.ok(body.subject.includes('KuroLogic'));
+      assert.equal(body.redirect, undefined);
+      return new Response(JSON.stringify({ success: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    },
+  });
+  assert.equal(requests, 1);
+  assert.equal(response.ok, true);
+});
+
+test('Web3Forms não confirma entrega com resposta falsa, erro HTTP ou HTML inesperado', async () => {
+  const payload = { nome: 'Cliente Teste', email: 'cliente@example.com', servico: 'Outro serviço', mensagem: 'Solicitação de teste do formulário.' };
+  const options = { baseUrl: '', staticSite: true, web3formsAccessKey: 'public-test-form-id' };
+  for (const response of [
+    new Response(JSON.stringify({ success: false }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+    new Response(JSON.stringify({ success: false }), { status: 429, headers: { 'Content-Type': 'application/json' } }),
+    new Response('<html>erro</html>', { status: 200, headers: { 'Content-Type': 'text/html' } }),
+  ]) {
+    const result = await submitBriefing(payload, { ...options, fetchImpl: async () => response });
+    assert.equal(result.ok, false);
+  }
+  let trapRequests = 0;
+  const trapped = await submitBriefing({ ...payload, botcheck: true }, { ...options, fetchImpl: async () => { trapRequests++; throw new Error('Não deve enviar honeypot preenchido'); } });
+  assert.equal(trapped.ok, false);
+  assert.equal(trapRequests, 0);
 });
 
 test('index.html apresenta serviços regionais, processos, equipe, portfólio e canais reais sem métricas fictícias', () => {

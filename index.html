@@ -293,17 +293,17 @@
               <a href="https://www.instagram.com/kurologic_/" target="_blank" rel="noopener noreferrer">Instagram · @kurologic_ ↗</a>
             </div>
           </div>
-          <form class="contact-form" id="contact-form" novalidate>
+          <form class="contact-form" id="contact-form" method="post" novalidate>
             <h3>Solicitar contato</h3>
             <div class="form-row">
               <div class="field">
                 <label for="nome">Nome</label>
-                <input id="nome" name="nome" type="text" autocomplete="name" required placeholder="Seu nome" aria-describedby="erro-nome" />
+                <input id="nome" name="nome" type="text" autocomplete="name" required maxlength="120" placeholder="Seu nome" aria-describedby="erro-nome" />
                 <span class="field-error" id="erro-nome" role="alert"></span>
               </div>
               <div class="field">
                 <label for="email">E-mail</label>
-                <input id="email" name="email" type="email" autocomplete="email" required placeholder="seu@email.com" aria-describedby="erro-email" />
+                <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="seu@email.com" aria-describedby="erro-email" />
                 <span class="field-error" id="erro-email" role="alert"></span>
               </div>
             </div>
@@ -319,9 +319,11 @@
             </div>
             <div class="field">
               <label for="mensagem">Conte o que você precisa</label>
-              <textarea id="mensagem" name="mensagem" rows="4" required minlength="12" aria-describedby="erro-mensagem" placeholder="Descreva o problema ou as funções que o projeto precisa ter."></textarea>
+              <textarea id="mensagem" name="mensagem" rows="4" required minlength="12" maxlength="3000" aria-describedby="erro-mensagem" placeholder="Descreva o problema ou as funções que o projeto precisa ter."></textarea>
               <span class="field-error" id="erro-mensagem" role="alert"></span>
             </div>
+            <input type="checkbox" name="botcheck" hidden tabindex="-1" aria-hidden="true" />
+            <p class="form-privacy">Seus dados serão usados para responder à solicitação. O envio online é processado pelo <a href="https://web3forms.com/privacy" target="_blank" rel="noopener noreferrer">Web3Forms</a>.</p>
             <button type="submit" class="btn-primary btn-full">Enviar solicitação <span aria-hidden="true">↗</span></button>
             <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
           </form>

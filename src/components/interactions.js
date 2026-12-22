@@ -1,4 +1,4 @@
-import { buildBriefingMailto, buildWhatsAppUrl, getWhatsAppNumber, submitBriefing } from '../services/api.js';
+import { buildWhatsAppUrl, getWhatsAppNumber, submitBriefing } from '../services/api.js';
 
 /** Validate the contact request without making a network call. */
 export function validateContactForm(values) {
@@ -126,21 +126,11 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
     });
   }
 
-  function setFormStatus(state, message, mailtoUrl = null) {
+  function setFormStatus(state, message) {
     if (!statusEl) return;
     statusEl.classList.remove('is-loading', 'is-success', 'is-error');
     if (state) statusEl.classList.add(`is-${state}`);
-    statusEl.replaceChildren();
-    if (!message) return;
-    statusEl.append(document.createTextNode(message));
-    if (mailtoUrl) {
-      statusEl.append(document.createTextNode(' '));
-      const link = document.createElement('a');
-      link.href = mailtoUrl;
-      link.className = 'form-status-link';
-      link.textContent = 'Enviar por e-mail →';
-      statusEl.append(link);
-    }
+    statusEl.textContent = message;
   }
 
   form.addEventListener('submit', async (event) => {
@@ -168,19 +158,17 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
     }
     setFormStatus('loading', 'Enviando sua solicitação…');
     try {
-      const response = await submitBriefingFn(payload);
+      const response = await submitBriefingFn({ ...payload, botcheck: Boolean(form.elements.namedItem('botcheck')?.checked) });
       if (response.ok) {
         setFormStatus('success', 'Solicitação recebida. Entraremos em contato pelo e-mail informado.');
         form.reset();
-      } else if (response.code === 'email_only') {
-        setFormStatus(null, 'Sua solicitação está pronta. Abra seu aplicativo de e-mail para enviá-la.', buildBriefingMailto(payload));
       } else if (['backend_unavailable', 'network_error', 'timeout'].includes(response.code)) {
-        setFormStatus('error', 'Não foi possível enviar pelo formulário. Você pode usar o e-mail.', buildBriefingMailto(payload));
+        setFormStatus('error', 'Não foi possível confirmar o envio. Seus dados foram mantidos; tente novamente.');
       } else {
         setFormStatus('error', response.message);
       }
     } catch {
-      setFormStatus('error', 'Não foi possível enviar pelo formulário. Você pode usar o e-mail.', buildBriefingMailto(payload));
+      setFormStatus('error', 'Não foi possível confirmar o envio. Seus dados foram mantidos; tente novamente.');
     } finally {
       isSubmitting = false;
       form.removeAttribute('aria-busy');

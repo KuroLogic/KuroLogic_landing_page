@@ -20,6 +20,23 @@ import { validar as validarBriefingServer } from '../server.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
+test('prévia social mantém o posicionamento de software e usa uma imagem com URL renovada', () => {
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const title = 'KuroLogic | Desenvolvimento de Software, IA e Soluções Digitais';
+  const previewPath = './kurologic-social-software-ia.png';
+  for (const field of ['og:title', 'twitter:title']) {
+    assert.ok(html.includes(`${field}" content="${title}"`));
+  }
+  for (const field of ['og:image', 'twitter:image']) {
+    assert.ok(html.includes(`${field}" content="${previewPath}"`));
+  }
+  const metadata = html.slice(0, html.indexOf('</head>'));
+  assert.doesNotMatch(metadata, /manuten[çc][ãa]o de computadores|suporte de ti/i);
+  const preview = fs.readFileSync(path.join(rootDir, 'public', previewPath));
+  assert.equal(preview.readUInt32BE(16), 1200);
+  assert.equal(preview.readUInt32BE(20), 630);
+});
+
 function hexToRelativeLuminance(hex) {
   const clean = hex.replace('#', '');
   const [r, g, b] = [0, 2, 4]

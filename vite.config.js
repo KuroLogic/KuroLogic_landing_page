@@ -12,7 +12,7 @@ function stripStylesheetCrossorigin() {
     transformIndexHtml(html) {
       const siteUrl = (process.env.VITE_PUBLIC_SITE_URL || '').replace(/\/+$/, '');
       return html.replace(/<link rel="stylesheet" crossorigin /g, '<link rel="stylesheet" ')
-        .replace(/content="\.\/kurologic-social\.png"/g, siteUrl ? `content="${siteUrl}/kurologic-social.png"` : 'content="./kurologic-social.png"');
+        .replace(/content="\.\/(kurologic-social(?:-[a-z0-9-]+)?\.png)"/g, (match, image) => siteUrl ? `content="${siteUrl}/${image}"` : match);
     },
   };
 }

@@ -1,4 +1,4 @@
-import { buildWhatsAppUrl, getWhatsAppNumber, PROJECT_TYPES, submitBriefing } from '../services/api.js';
+import { buildWhatsAppUrl, canSubmitBriefing, getWhatsAppNumber, PROJECT_TYPES, submitBriefing } from '../services/api.js';
 
 /** Validate the contact request without making a network call. */
 export function validateContactForm(values) {
@@ -69,6 +69,11 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
     if (event.key === 'Escape') dismissPortraits();
   });
 
+  const form = document.getElementById('contact-form');
+  const channels = document.getElementById('contact-channels');
+  const formAvailable = Boolean(form) && canSubmitBriefing();
+  if (form) form.hidden = !formAvailable;
+  if (channels) channels.hidden = formAvailable;
   const serviceSelect = document.getElementById('servico');
   document.querySelectorAll('[data-whatsapp-service]').forEach((link) => {
     const service = link.dataset.whatsappService;
@@ -83,9 +88,10 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
       link.dataset.contactChannel = 'whatsapp';
       link.setAttribute('aria-label', link.getAttribute('aria-label') ? link.getAttribute('aria-label') + ' pelo WhatsApp' : link.textContent.trim().replace(/[↗]/g, '').trim() + (link.dataset.whatsappLabel ? '' : ' pelo WhatsApp'));
     } else {
-      // Until a real business number is configured, no link sends a customer
-      // to the wrong person. The same controls lead to the contact form.
-      link.dataset.contactChannel = 'form';
+      // Route to the API-backed form only when it is enabled.
+      link.href = formAvailable ? '#contact-form' : '#contact-channels';
+      link.dataset.contactChannel = formAvailable ? 'form' : 'direct';
+      if (!formAvailable) return;
       link.addEventListener('click', () => {
         if (serviceSelect && Object.hasOwn(PROJECT_TYPES, service)) {
           serviceSelect.value = PROJECT_TYPES[service];
@@ -95,9 +101,8 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
     }
   });
 
-  const form = document.getElementById('contact-form');
   const statusEl = document.getElementById('form-status');
-  if (!form) return;
+  if (!formAvailable) return;
 
   const submitBtn = form.querySelector('button[type="submit"]');
   const defaultBtnHtml = submitBtn?.innerHTML || 'Enviar solicitação';

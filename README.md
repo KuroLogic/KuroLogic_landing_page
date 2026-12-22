@@ -36,17 +36,9 @@ npm test
 
 ## Publicação
 
-O GitHub Actions compila o site, executa os testes e publica exclusivamente o diretório `dist/` pelo GitHub Pages. O Pages não executa o servidor Node; o formulário envia as solicitações em segundo plano via Web3Forms, sem abrir o aplicativo de e-mail do visitante.
+O GitHub Actions compila o site, executa os testes e publica exclusivamente o diretório `dist/` pelo GitHub Pages. Como o Pages não executa o servidor Node, a versão estática apresenta os canais comerciais de e-mail e Instagram, sem solicitar dados que não podem ser enviados.
 
-### Ativar o formulário de contato
-
-1. Crie um formulário em [Web3Forms](https://web3forms.com/) para `kurologicpa@gmail.com` e confirme o e-mail comercial. Copie o identificador público (Access Key) do formulário, não senhas ou credenciais de conta.
-2. No repositório, acesse **Settings → Secrets and variables → Actions → Variables** e adicione `WEB3FORMS_ACCESS_KEY` com esse identificador público.
-3. Execute o workflow de publicação novamente. Faça um envio de teste e confirme a chegada à caixa de entrada comercial (verifique também Spam).
-
-Para testar com Vite, configure `VITE_WEB3FORMS_ACCESS_KEY` em `.env.local`. O formulário mostra sucesso somente após uma resposta positiva do serviço; falhas preservam os campos e não redirecionam. Sem uma chave e sem API, a versão estática informa que o envio está indisponível. Se uma API própria for hospedada posteriormente, `VITE_API_BASE_URL` tem prioridade.
-
-O Web3Forms processa as informações enviadas pelo visitante. Configure o menor prazo de retenção necessário no painel do serviço e monitore limites e spam. O site não usa senhas de e-mail no código.
+O formulário permanece disponível com a API local (`npm start`) ou com uma API própria configurada em `VITE_API_BASE_URL`. Sem API, não há envio automático nem abertura automática de aplicativos de e-mail.
 
 O WhatsApp pode ser configurado futuramente em `VITE_WHATSAPP_NUMBER` (código do país, DDD e número).
 

@@ -284,7 +284,7 @@ p, dd { color: var(--kuro-text-secondary); }
 .form-status.is-error { color: var(--kuro-danger); }
 .form-status.is-success { color: var(--kuro-accent); }
 .form-privacy { color: var(--kuro-text-muted); font-size: .77rem; margin-bottom: 14px; }
-.form-privacy a { text-decoration: underline; text-underline-offset: 2px; }
+.contact-channel-button { margin-top: 14px; }
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 32px; }

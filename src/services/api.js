@@ -1,10 +1,9 @@
 /**
  * HTTP client for kurologic_ front-end integration.
- * Supports an API server or direct Web3Forms delivery from static hosting.
+ * Supports a configured API server without a third-party form service.
  */
 
 const DEFAULT_TIMEOUT_MS = 10000;
-const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 
 export function getWhatsAppNumber(env = import.meta.env || {}) {
   return String(env?.VITE_WHATSAPP_NUMBER || '').trim();
@@ -46,17 +45,17 @@ export function getApiBaseUrl(env = import.meta.env || {}) {
   return raw.replace(/\/+$/, '');
 }
 
-/** Public form identifier, not a private server/API credential. */
-export function getWeb3FormsAccessKey(env = import.meta.env || {}) {
-  return String(env?.VITE_WEB3FORMS_ACCESS_KEY || '').trim();
+/** Static hosting needs a configured backend before the form can accept requests. */
+export function canSubmitBriefing({ baseUrl = getApiBaseUrl(), staticSite = import.meta.env?.VITE_STATIC_SITE === 'true' } = {}) {
+  return Boolean(baseUrl) || !staticSite;
 }
 
 /**
  * Sends a commercial briefing in the background, without navigation or mailto.
- * A configured API takes priority; static hosting uses Web3Forms.
+ * A configured API is required on static hosting.
  *
  * @param {{ nome: string, email: string, servico: string, mensagem: string }} payload
- * @param {{ baseUrl?: string, web3formsAccessKey?: string, staticSite?: boolean, fetchImpl?: typeof fetch, timeoutMs?: number }} [options]
+ * @param {{ baseUrl?: string, staticSite?: boolean, fetchImpl?: typeof fetch, timeoutMs?: number }} [options]
  * @returns {Promise<{
  *   ok: boolean,
  *   status: number,
@@ -67,11 +66,10 @@ export function getWeb3FormsAccessKey(env = import.meta.env || {}) {
  */
 export async function submitBriefing(
   payload,
-  { baseUrl = getApiBaseUrl(), web3formsAccessKey = getWeb3FormsAccessKey(), fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_TIMEOUT_MS, staticSite = import.meta.env?.VITE_STATIC_SITE === 'true' } = {}
+  { baseUrl = getApiBaseUrl(), fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_TIMEOUT_MS, staticSite = import.meta.env?.VITE_STATIC_SITE === 'true' } = {}
 ) {
-  const useWeb3Forms = !baseUrl && Boolean(web3formsAccessKey);
-  if (staticSite && !baseUrl && !useWeb3Forms) {
-    return { ok: false, status: 0, code: 'not_configured', message: 'O envio automático está temporariamente indisponível. Tente novamente mais tarde.' };
+  if (!canSubmitBriefing({ baseUrl, staticSite })) {
+    return { ok: false, status: 0, code: 'not_configured', message: 'O envio pelo site está indisponível. Entre em contato pelos canais comerciais.' };
   }
   if (payload.botcheck) {
     return { ok: false, status: 0, code: 'invalid_request', message: 'Não foi possível validar a solicitação. Revise os campos e tente novamente.' };
@@ -85,16 +83,9 @@ export async function submitBriefing(
     };
   }
 
-  const endpoint = useWeb3Forms ? WEB3FORMS_ENDPOINT : `${baseUrl}/api/briefings`;
+  const endpoint = `${baseUrl}/api/briefings`;
   const { nome, email, servico, mensagem } = payload;
-  const requestBody = useWeb3Forms ? {
-    access_key: web3formsAccessKey,
-    subject: '[KuroLogic] Nova solicitação de contato',
-    name: nome,
-    email,
-    servico,
-    message: mensagem,
-  } : { nome, email, servico, mensagem };
+  const requestBody = { nome, email, servico, mensagem };
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
@@ -113,7 +104,7 @@ export async function submitBriefing(
     const isJson = contentType.includes('application/json');
     const body = isJson ? await response.json().catch(() => null) : null;
 
-    if (response.ok && (useWeb3Forms ? body?.success === true : body !== null)) {
+    if (response.ok && body !== null && body?.success !== false) {
       return {
         ok: true,
         status: response.status,
@@ -122,17 +113,6 @@ export async function submitBriefing(
           body?.message ||
           `Briefing enviado para "${payload.servico}". Entraremos em contato pelo e-mail informado.`,
         data: body,
-      };
-    }
-
-    if (useWeb3Forms) {
-      return {
-        ok: false,
-        status: response.status,
-        code: 'http_error',
-        message: response.status === 429
-          ? 'O serviço está recebendo muitas solicitações. Tente novamente em alguns instantes.'
-          : 'Não foi possível enviar a solicitação agora. Seus dados foram mantidos; tente novamente.',
       };
     }
 

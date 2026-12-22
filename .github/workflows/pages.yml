@@ -30,7 +30,6 @@ jobs:
         env:
           VITE_STATIC_SITE: 'true'
           VITE_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
-          VITE_WEB3FORMS_ACCESS_KEY: ${{ vars.WEB3FORMS_ACCESS_KEY }}
       - run: npm test
       - uses: actions/upload-pages-artifact@v3
         with:

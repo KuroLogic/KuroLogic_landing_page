@@ -8,6 +8,7 @@ import { detectWebGLSupport, resolveRenderMode } from '../src/utils/webgl.js';
 import { validateContactForm } from '../src/components/interactions.js';
 import {
   PROJECT_TYPES,
+  canSubmitBriefing,
   getApiBaseUrl,
   buildWhatsAppUrl,
   getWhatsAppNumber,
@@ -108,7 +109,7 @@ test('api client trata sucesso, 404 (back-end ausente), erro HTTP e falha de red
   };
 
   const staticRes = await submitBriefing(samplePayload, {
-    baseUrl: '', staticSite: true, web3formsAccessKey: '',
+    baseUrl: '', staticSite: true,
     fetchImpl: async () => { throw new Error('Site estático não deve chamar a API'); },
   });
   assert.equal(staticRes.code, 'not_configured');
@@ -167,46 +168,31 @@ test('api client trata sucesso, 404 (back-end ausente), erro HTTP e falha de red
   assert.equal(noCases, null);
 });
 
-test('site estático envia uma solicitação diretamente ao Web3Forms, sem redirecionamento', async () => {
+test('site estático sem API não envia dados nem habilita o formulário', async () => {
+  assert.equal(canSubmitBriefing({ baseUrl: '', staticSite: true }), false);
+  assert.equal(canSubmitBriefing({ baseUrl: '', staticSite: false }), true);
+  assert.equal(canSubmitBriefing({ baseUrl: 'https://api.example.com', staticSite: true }), true);
   const payload = { nome: 'Cliente Teste', email: 'cliente@example.com', servico: PROJECT_TYPES.web, mensagem: 'Solicitação de teste do formulário.' };
-  let requests = 0;
-  const response = await submitBriefing({ ...payload, redirect: 'https://example.com', access_key: 'injetada' }, {
-    baseUrl: '', staticSite: true, web3formsAccessKey: 'public-test-form-id',
-    fetchImpl: async (url, init) => {
-      requests++;
-      assert.equal(url, 'https://api.web3forms.com/submit');
-      assert.equal(init.method, 'POST');
-      assert.equal(init.headers.Accept, 'application/json');
-      const body = JSON.parse(init.body);
-      assert.equal(body.access_key, 'public-test-form-id');
-      assert.equal(body.name, payload.nome);
-      assert.equal(body.email, payload.email);
-      assert.equal(body.servico, payload.servico);
-      assert.equal(body.message, payload.mensagem);
-      assert.ok(body.subject.includes('KuroLogic'));
-      assert.equal(body.redirect, undefined);
-      return new Response(JSON.stringify({ success: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    },
+  const response = await submitBriefing(payload, {
+    baseUrl: '', staticSite: true,
+    fetchImpl: async () => { assert.fail('Não deve enviar dados sem API'); },
   });
-  assert.equal(requests, 1);
-  assert.equal(response.ok, true);
+  assert.equal(response.code, 'not_configured');
+  assert.equal(response.ok, false);
 });
 
-test('Web3Forms não confirma entrega com resposta falsa, erro HTTP ou HTML inesperado', async () => {
+test('API própria não confirma falha explícita, HTML inesperado ou honeypot', async () => {
   const payload = { nome: 'Cliente Teste', email: 'cliente@example.com', servico: PROJECT_TYPES.other, mensagem: 'Solicitação de teste do formulário.' };
-  const options = { baseUrl: '', staticSite: true, web3formsAccessKey: 'public-test-form-id' };
+  const options = { baseUrl: 'https://api.example.com', staticSite: true };
   for (const response of [
     new Response(JSON.stringify({ success: false }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
-    new Response(JSON.stringify({ success: false }), { status: 429, headers: { 'Content-Type': 'application/json' } }),
     new Response('<html>erro</html>', { status: 200, headers: { 'Content-Type': 'text/html' } }),
   ]) {
     const result = await submitBriefing(payload, { ...options, fetchImpl: async () => response });
     assert.equal(result.ok, false);
   }
-  let trapRequests = 0;
-  const trapped = await submitBriefing({ ...payload, botcheck: true }, { ...options, fetchImpl: async () => { trapRequests++; throw new Error('Não deve enviar honeypot preenchido'); } });
+  const trapped = await submitBriefing({ ...payload, botcheck: true }, { ...options, fetchImpl: async () => { assert.fail('Não deve enviar honeypot preenchido'); } });
   assert.equal(trapped.ok, false);
-  assert.equal(trapRequests, 0);
 });
 
 test('index.html apresenta soluções digitais, processos, equipe, portfólio e canais reais sem métricas fictícias', () => {
@@ -239,6 +225,8 @@ test('index.html apresenta soluções digitais, processos, equipe, portfólio e 
   assert.match(html, /data-whatsapp-service="project"/);
   assert.match(html, /data-whatsapp-service="software"/);
   assert.match(html, /mailto:kurologicpa@gmail.com/);
+  assert.match(html, /id="contact-channels"/);
+  assert.match(html, /id="contact-form" method="post" novalidate hidden/);
   assert.match(html, /instagram.com\/kurologic_\//);
   assert.match(html, /aria-live="polite"/);
   assert.doesNotMatch(html, /Frame Budget|Entregas Comerciais|Conversão Média|Uptime|99.98%/i);

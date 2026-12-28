@@ -55,7 +55,19 @@ p, dd { color: var(--kuro-text-secondary); }
 .hero h1 span { color: var(--kuro-accent); }
 .hero-description { font-size: clamp(1rem, 1.5vw, 1.13rem); max-width: 58ch; margin-top: 28px; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
-.hero-note { font-size: .85rem; margin-top: 18px; color: var(--kuro-text-muted); max-width: 58ch; }
+.hero-github {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: min(100%, 405px); margin-top: 16px; padding: 12px 16px;
+  border: 1px solid var(--kuro-border-accent); border-radius: var(--radius-sm);
+  background: linear-gradient(110deg, var(--kuro-violet-soft), #a78bfa08);
+  transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.hero-github-copy { display: grid; gap: 2px; min-width: 0; }
+.hero-github-copy strong { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; color: var(--kuro-lavender); font-size: .95rem; line-height: 1.4; }
+.hero-github-handle { font-family: var(--font-mono); font-size: .76rem; font-weight: 400; color: var(--kuro-text-secondary); }
+.hero-github-copy > span { color: var(--kuro-text-secondary); font-size: .8rem; line-height: 1.45; }
+.hero-github-arrow { flex: 0 0 auto; font-size: 1.15rem; color: var(--kuro-accent); }
+.hero-github:hover, .hero-github:focus-visible { border-color: var(--kuro-accent); background: var(--kuro-surface-hover); box-shadow: 0 0 22px #a78bfa16; }
 /* 3D Hero Stage & 2D Fallback */
 .hero-stage {
   position: relative;
@@ -262,14 +274,22 @@ p, dd { color: var(--kuro-text-secondary); }
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(30px, 7vw, 96px); }
 .contact-info > p { margin-top: 22px; max-width: 45ch; }
 .contact-options { border-top: 1px solid var(--kuro-border); margin-top: 32px; }
-.contact-option { display: flex; align-items: center; justify-content: space-between; gap: 15px; border-bottom: 1px solid var(--kuro-border); padding: 15px 0; font-size: .94rem; font-weight: 600; transition: color var(--transition-fast); }
-.contact-option:hover { color: var(--kuro-accent); }
-.contact-option > span[aria-hidden] { color: var(--kuro-accent); font-size: 1.15rem; }
+.contact-disclosure { border-bottom: 1px solid var(--kuro-border); }
+.contact-option { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 15px 0; font-size: .94rem; font-weight: 600; cursor: pointer; list-style: none; transition: color var(--transition-fast); }
+.contact-option::-webkit-details-marker { display: none; }
+.contact-option::marker { content: ''; }
+.contact-option:hover, .contact-disclosure[open] > .contact-option { color: var(--kuro-accent); }
+.contact-option-symbol { display: grid; place-items: center; flex: 0 0 26px; height: 26px; color: var(--kuro-accent); font: 500 1.35rem/1 var(--font-mono); border-radius: 50%; transition: transform var(--transition-fast), background var(--transition-fast); }
+.contact-disclosure[open] .contact-option-symbol { transform: rotate(45deg); background: var(--kuro-violet-soft); }
+.contact-option-body { display: grid; gap: 12px; padding: 0 12px 18px 0; }
+.contact-option-body p { font-size: .9rem; }
+.contact-option-body .text-link { justify-self: start; font-size: .86rem; }
 .contact-email { display: grid; gap: 5px; margin-top: 28px; }
 .contact-email > span { font-size: .78rem; color: var(--kuro-text-muted); }
 .contact-email a { overflow-wrap: anywhere; font-size: .95rem; }
 .contact-email a:hover { text-decoration: underline; }
 .contact-form { background: var(--kuro-surface); border: 1px solid var(--kuro-border); border-radius: var(--radius-md); padding: clamp(22px, 4vw, 37px); align-self: start; }
+.contact-form:target { border-color: var(--kuro-accent); }
 .contact-form h3 { font-size: 1.4rem; font-weight: 600; margin-bottom: 25px; }
 .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .field { display: grid; gap: 7px; margin-bottom: 18px; align-content: start; min-width: 0; }
@@ -304,7 +324,7 @@ p, dd { color: var(--kuro-text-secondary); }
   .hud-coords { display: none; }
   .mode-pill { padding-inline: 8px; }
   .location-line { margin-bottom: 20px; }
-  .hero-note { font-size: .83rem; }
+  .hero-github { width: 100%; }
   .service-group, .case-card, .contact-grid, .process-columns { grid-template-columns: 1fr; gap: 25px; }
   .service-group { padding-block: 27px 36px; }
   .service-intro h3 { max-width: 22ch; }

@@ -177,6 +177,12 @@
   padding: 18px;
 }
 
+.kuro-product-front {
+  display: grid;
+  place-items: center;
+  padding: 18px 18px 53px;
+}
+
 .kuro-product-front .case-wireframe {
   bottom: 49px;
 }

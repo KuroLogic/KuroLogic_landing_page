@@ -24,6 +24,10 @@ test('abertura apresenta o GitHub da empresa e contato oferece os canais Instagr
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const hero = html.slice(html.indexOf('<section class="hero'), html.indexOf('<div class="hero-stage"'));
   assert.match(hero, /class="hero-github" href="https:\/\/github\.com\/KuroLogic" target="_blank" rel="noopener noreferrer"/);
+  assert.match(hero, /<div class="hero-ctas">\s*<a[^>]*class="btn-primary"[\s\S]*?<a[^>]*class="btn-secondary"[\s\S]*?<a class="hero-github"[\s\S]*?<svg class="hero-github-logo"[^>]*aria-hidden="true"[\s\S]*?<\/a>\s*<\/div>/);
+  const styles = fs.readFileSync(path.join(rootDir, 'src/styles/main.css'), 'utf8');
+  assert.match(styles, /\.hero-ctas\s*\{[^}]*display:\s*grid;[^}]*max-width:\s*100%;/);
+  assert.match(styles, /\.hero-github\s*\{[^}]*grid-column:\s*1\s*\/\s*-1;[^}]*width:\s*100%;/);
   const options = html.slice(html.indexOf('<div class="contact-options">'), html.indexOf('<div class="contact-email">'));
   const disclosures = options.split('<details class="contact-disclosure" name="contact-topic">').slice(1);
   assert.equal(disclosures.length, 2);

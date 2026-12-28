@@ -20,17 +20,26 @@ import { validar as validarBriefingServer } from '../server.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
-test('abertura apresenta o GitHub da empresa e contato oferece opções expansíveis e acionáveis', () => {
+test('abertura apresenta o GitHub da empresa e contato oferece os canais Instagram e Gmail', () => {
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const hero = html.slice(html.indexOf('<section class="hero'), html.indexOf('<div class="hero-stage"'));
   assert.match(hero, /class="hero-github" href="https:\/\/github\.com\/KuroLogic" target="_blank" rel="noopener noreferrer"/);
   const options = html.slice(html.indexOf('<div class="contact-options">'), html.indexOf('<div class="contact-email">'));
-  const disclosures = [...options.matchAll(/<details class="contact-disclosure" name="contact-topic">([\s\S]*?)<\/details>/g)];
+  const disclosures = options.split('<details class="contact-disclosure" name="contact-topic">').slice(1);
   assert.equal(disclosures.length, 2);
-  for (const [i, service] of ['project', 'consulting'].entries()) {
-    assert.match(disclosures[i][1], /<summary class="contact-option">[^<]+/);
-    assert.match(disclosures[i][1], /<div class="contact-option-body">\s*<p>[^<]{40,}<\/p>/);
-    assert.match(disclosures[i][1], new RegExp(`href="#contact-channels"[^>]+data-whatsapp-service="${service}"`));
+  for (const [i, subject] of ['Solicitação de projeto', 'Consultoria tecnológica'].entries()) {
+    const disclosure = disclosures[i];
+    assert.match(disclosure, /<summary class="contact-option">[^<]+/);
+    assert.match(disclosure, /<div class="contact-option-body">\s*<p>[^<]{40,}<\/p>/);
+    assert.match(disclosure, /<details class="contact-channel-picker">\s*<summary class="text-link contact-channel-trigger">/);
+    assert.match(disclosure, /href="https:\/\/www\.instagram\.com\/kurologic_\/" target="_blank" rel="noopener noreferrer"/);
+    const match = disclosure.match(/href="(https:\/\/mail\.google\.com\/mail\/\?[^\"]+)" target="_blank" rel="noopener noreferrer"/);
+    assert.ok(match, 'Gmail deve abrir em nova aba');
+    const gmail = new URL(match[1].replaceAll('&amp;', '&'));
+    assert.equal(gmail.searchParams.get('view'), 'cm');
+    assert.equal(gmail.searchParams.get('to'), 'kurologicpa@gmail.com');
+    assert.equal(gmail.searchParams.get('su'), subject);
+    assert.doesNotMatch(disclosure, /data-whatsapp-service|href="#contact-channels"/);
   }
   assert.match(html, /id="contact-channels" tabindex="-1"/);
 });
@@ -254,7 +263,7 @@ test('index.html apresenta soluções digitais, processos, equipe, portfólio e 
   for (const label of ['Problema', 'O que foi feito', 'Resultado']) {
     assert.ok(html.includes('<dt>' + label + '</dt>'));
   }
-  assert.match(html, /data-whatsapp-service="project"/);
+  assert.match(html, /class="contact-channel-picker"/);
   assert.match(html, /data-whatsapp-service="software"/);
   assert.match(html, /mailto:kurologicpa@gmail.com/);
   assert.match(html, /id="contact-channels"/);

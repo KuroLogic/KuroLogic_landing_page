@@ -20,6 +20,21 @@ import { validar as validarBriefingServer } from '../server.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
+test('abertura apresenta o GitHub da empresa e contato oferece opções expansíveis e acionáveis', () => {
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const hero = html.slice(html.indexOf('<section class="hero'), html.indexOf('<div class="hero-stage"'));
+  assert.match(hero, /class="hero-github" href="https:\/\/github\.com\/KuroLogic" target="_blank" rel="noopener noreferrer"/);
+  const options = html.slice(html.indexOf('<div class="contact-options">'), html.indexOf('<div class="contact-email">'));
+  const disclosures = [...options.matchAll(/<details class="contact-disclosure" name="contact-topic">([\s\S]*?)<\/details>/g)];
+  assert.equal(disclosures.length, 2);
+  for (const [i, service] of ['project', 'consulting'].entries()) {
+    assert.match(disclosures[i][1], /<summary class="contact-option">[^<]+/);
+    assert.match(disclosures[i][1], /<div class="contact-option-body">\s*<p>[^<]{40,}<\/p>/);
+    assert.match(disclosures[i][1], new RegExp(`href="#contact-channels"[^>]+data-whatsapp-service="${service}"`));
+  }
+  assert.match(html, /id="contact-channels" tabindex="-1"/);
+});
+
 test('prévia social mantém o posicionamento de software e usa uma imagem com URL renovada', () => {
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const title = 'KuroLogic | Desenvolvimento de Software, IA e Soluções Digitais';

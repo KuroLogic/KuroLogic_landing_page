@@ -263,9 +263,14 @@ test('index.html apresenta soluções digitais, processos, equipe, portfólio e 
   assert.match(html, /João/);
   assert.match(html, /Wagner/);
   assert.match(html, /DevQuarters/);
-  assert.equal((html.match(/class="case-card"/g) || []).length, 1);
+  assert.match(html, /Kora/);
+  assert.match(html, /Arquibancada 3D/);
+  assert.equal((html.match(/class="case-card"/g) || []).length, 3);
+  for (const asset of ['devquarters.webp', 'kora.jpg', 'arquibancada-3d.jpg']) {
+    assert.ok(fs.existsSync(path.join(rootDir, 'public', asset)), `${asset} deve existir em public/`);
+  }
   for (const label of ['Problema', 'O que foi feito', 'Resultado']) {
-    assert.ok(html.includes('<dt>' + label + '</dt>'));
+    assert.equal((html.match(new RegExp(`<dt>${label}</dt>`, 'g')) || []).length, 3);
   }
   assert.match(html, /class="contact-channel-picker"/);
   assert.match(html, /data-whatsapp-service="software"/);

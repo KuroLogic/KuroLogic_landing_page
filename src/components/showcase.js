@@ -137,52 +137,83 @@ function initServiceCylinder(reducedMotion) {
   show(0);
 }
 
-/** Flip the DevQuarters visual without changing the existing case body or modal. */
+const PRODUCT_FLIPS = {
+  devquarters: {
+    title: 'DevQuarters',
+    subtitle: 'Agentes de IA colaborando via CLI',
+    steps: ['Planejar', 'Programar', 'Revisar'],
+  },
+  kora: {
+    title: 'Kora',
+    subtitle: 'Gestão modular para padarias e restaurantes',
+    steps: ['Estoque', 'Produção', 'PDV e Caixa'],
+  },
+  'arquibancada-3d': {
+    title: 'Arquibancada 3D',
+    subtitle: 'Exploração 3D de estádio e escolha de setores',
+    steps: ['Explorar 3D', 'Ver do setor', 'Escolher setor'],
+  },
+};
+
+/** Flip each portfolio project visual without changing the existing case body or modal. */
 function initProductFlip(reducedMotion) {
-  const visual = document.querySelector('#portfolio .case-visual');
-  if (!visual || visual.classList.contains('kuro-product-flip')) return;
+  const cards = [...document.querySelectorAll('#portfolio .case-card')];
+  cards.forEach((card, index) => {
+    const visual = card.querySelector('.case-visual');
+    if (!visual || visual.classList.contains('kuro-product-flip')) return;
 
-  const rotor = document.createElement('div');
-  rotor.className = 'kuro-product-rotor';
-  const front = document.createElement('div');
-  front.className = 'kuro-product-face kuro-product-front';
-  front.setAttribute('aria-hidden', 'false');
-  front.append(...visual.children);
+    const frame = card.querySelector('.portfolio-frame');
+    const slot = frame?.dataset.mediaSlot || `case-${index + 1}`;
+    const heading = card.querySelector('.case-content h3')?.textContent.trim() || 'Projeto';
+    const meta = PRODUCT_FLIPS[slot] || {
+      title: heading,
+      subtitle: frame?.querySelector('figcaption')?.textContent.trim() || '',
+      steps: [],
+    };
 
-  const back = document.createElement('div');
-  back.className = 'kuro-product-face kuro-product-back';
-  back.id = 'devquarters-product-back';
-  back.setAttribute('aria-hidden', 'true');
-  back.innerHTML = `
-    <div class="kuro-product-back-inner">
-      <p class="kuro-product-back-title">DevQuarters</p>
-      <p class="kuro-product-back-subtitle">Agentes de IA colaborando via CLI</p>
-      <ol class="kuro-product-pipeline">
-        <li>Planejar</li><li>Programar</li><li>Revisar</li>
-      </ol>
-    </div>
-  `;
+    const rotor = document.createElement('div');
+    rotor.className = 'kuro-product-rotor';
+    const front = document.createElement('div');
+    front.className = 'kuro-product-face kuro-product-front';
+    front.setAttribute('aria-hidden', 'false');
+    front.append(...visual.children);
 
-  rotor.append(front, back);
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'kuro-product-toggle';
-  toggle.setAttribute('aria-label', 'Girar visualização do DevQuarters');
-  toggle.setAttribute('aria-pressed', 'false');
-  toggle.setAttribute('aria-controls', back.id);
-  toggle.innerHTML = '<span aria-hidden="true">↻</span><span class="kuro-product-toggle-caption">Girar</span>';
+    const back = document.createElement('div');
+    back.className = 'kuro-product-face kuro-product-back';
+    back.id = `${slot}-product-back`;
+    back.setAttribute('aria-hidden', 'true');
+    const pipelineHtml = meta.steps.length
+      ? `<ol class="kuro-product-pipeline">${meta.steps.map((step) => `<li>${step}</li>`).join('')}</ol>`
+      : '';
+    back.innerHTML = `
+      <div class="kuro-product-back-inner">
+        <p class="kuro-product-back-title">${meta.title}</p>
+        <p class="kuro-product-back-subtitle">${meta.subtitle}</p>
+        ${pipelineHtml}
+      </div>
+    `;
 
-  visual.removeAttribute('aria-hidden');
-  visual.classList.add('kuro-product-flip');
-  if (reducedMotion) visual.classList.add('kuro-product-reduced');
-  visual.append(rotor, toggle);
+    rotor.append(front, back);
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'kuro-product-toggle';
+    toggle.setAttribute('aria-label', `Girar visualização do ${meta.title}`);
+    toggle.setAttribute('aria-pressed', 'false');
+    toggle.setAttribute('aria-controls', back.id);
+    toggle.innerHTML = '<span aria-hidden="true">↻</span><span class="kuro-product-toggle-caption">Girar</span>';
 
-  toggle.addEventListener('click', () => {
-    const flipped = visual.classList.toggle('is-flipped');
-    toggle.setAttribute('aria-pressed', String(flipped));
-    front.setAttribute('aria-hidden', String(flipped));
-    back.setAttribute('aria-hidden', String(!flipped));
-    toggle.querySelector('.kuro-product-toggle-caption').textContent = flipped ? 'Voltar' : 'Girar';
+    visual.removeAttribute('aria-hidden');
+    visual.classList.add('kuro-product-flip');
+    if (reducedMotion) visual.classList.add('kuro-product-reduced');
+    visual.append(rotor, toggle);
+
+    toggle.addEventListener('click', () => {
+      const flipped = visual.classList.toggle('is-flipped');
+      toggle.setAttribute('aria-pressed', String(flipped));
+      front.setAttribute('aria-hidden', String(flipped));
+      back.setAttribute('aria-hidden', String(!flipped));
+      toggle.querySelector('.kuro-product-toggle-caption').textContent = flipped ? 'Voltar' : 'Girar';
+    });
   });
 }
 

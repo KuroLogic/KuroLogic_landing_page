@@ -247,6 +247,7 @@ p, dd { color: var(--kuro-text-secondary); }
 .process-list li::before { content: counter(steps, decimal-leading-zero); color: var(--kuro-accent); font-weight: 600; font-size: .85rem; padding-top: 2px; font-variant-numeric: tabular-nums; }
 .process-list strong { display: block; font-weight: 600; line-height: 1.45; }
 .process-list p { margin-top: 5px; font-size: .9rem; }
+#cases-grid { display: grid; gap: clamp(36px, 5vw, 56px); }
 .case-card { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 5vw, 64px); align-items: start; border-top: 1px solid var(--kuro-border); padding-top: 30px; }
 .portfolio-frame .media-empty { aspect-ratio: 16 / 10; min-height: 180px; }
 .portfolio-frame .media-empty > span { font-weight: 600; font-size: 1.35rem; letter-spacing: -.04em; color: var(--kuro-text-secondary); }
@@ -367,9 +368,9 @@ p, dd { color: var(--kuro-text-secondary); }
 .service-icon { display: block; width: 32px; height: 32px; color: var(--kuro-accent); }
 .service-card-link { margin-top: 18px; font-size: .86rem; }
 .kuro-cylinder { margin: 0 0 38px; }
-.case-visual { position: relative; aspect-ratio: 16 / 10; min-height: 248px; border-radius: var(--radius-lg); background: linear-gradient(145deg, #100d2b, #0a0922); border: 1px solid var(--kuro-border); }
-.case-visual .case-screenshot { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: var(--radius-md); }
-.kuro-product-front .case-screenshot { height: calc(100% - 35px); }
+.case-visual { position: relative; aspect-ratio: 16 / 10; min-height: 248px; padding: 18px; display: grid; place-items: center; border-radius: var(--radius-lg); background: linear-gradient(145deg, #100d2b, #0a0922); border: 1px solid var(--kuro-border); }
+.case-visual .case-screenshot { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--radius-sm); }
+.kuro-product-front .case-screenshot { max-height: 100%; }
 .btn-ghost { display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid var(--kuro-border-strong); color: var(--kuro-text-secondary); border-radius: var(--radius-sm); background: #ffffff06; font-family: var(--font-mono); font-size: .75rem; }
 .btn-ghost:hover { color: var(--kuro-text); border-color: var(--kuro-border-accent); }
 .status-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--kuro-emerald); box-shadow: 0 0 8px var(--kuro-emerald); }

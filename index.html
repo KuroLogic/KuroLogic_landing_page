@@ -76,7 +76,13 @@
             <a href="#contato" class="btn-primary">Solicitar um projeto <span aria-hidden="true">↗</span></a>
             <a href="#solucoes" class="btn-secondary">Conheça nossas soluções <span aria-hidden="true">↓</span></a>
           </div>
-          <p class="hero-note">Do planejamento à implementação, desenvolvemos soluções alinhadas às necessidades de cada negócio.</p>
+          <a class="hero-github" href="https://github.com/KuroLogic" target="_blank" rel="noopener noreferrer" aria-label="GitHub da KuroLogic — explorar nossos repositórios (abre em nova aba)">
+            <span class="hero-github-copy">
+              <strong>Nosso GitHub <span class="hero-github-handle">@KuroLogic</span></strong>
+              <span>Explore nossos repositórios e projetos.</span>
+            </span>
+            <span class="hero-github-arrow" aria-hidden="true">↗</span>
+          </a>
         </div>
           <!-- 3D Interactive Stage + 2D SVG/CSS Fallback -->
           <div class="hero-stage" id="hero-stage" data-render-mode="fallback" data-fox-mode="neural">
@@ -290,8 +296,20 @@
             <h2 id="contato-title">Vamos conversar sobre o seu projeto.</h2>
             <p>Conte-nos sobre sua ideia, seu negócio ou o desafio que deseja resolver com tecnologia.</p>
             <div class="contact-options">
-              <a href="#contact-channels" data-whatsapp-service="project" data-whatsapp-label="Conversar pelo WhatsApp" class="contact-option"><span class="contact-label">Converse sobre seu projeto</span> <span aria-hidden="true">↗</span></a>
-              <a href="#contact-channels" data-whatsapp-service="consulting" class="contact-option"><span class="contact-label">Consultoria tecnológica</span> <span aria-hidden="true">↗</span></a>
+              <details class="contact-disclosure" name="contact-topic">
+                <summary class="contact-option">Converse sobre seu projeto <span class="contact-option-symbol" aria-hidden="true">+</span></summary>
+                <div class="contact-option-body">
+                  <p>Tem uma ideia de site, aplicativo, sistema ou automação? Conte quais problemas precisa resolver e o que espera da solução. Podemos conversar sobre funcionalidades, escopo e próximos passos.</p>
+                  <a href="#contact-channels" class="text-link" data-whatsapp-service="project" data-whatsapp-label="Conversar pelo WhatsApp"><span class="contact-label">Falar sobre meu projeto</span> <span aria-hidden="true">↗</span></a>
+                </div>
+              </details>
+              <details class="contact-disclosure" name="contact-topic">
+                <summary class="contact-option">Consultoria tecnológica <span class="contact-option-symbol" aria-hidden="true">+</span></summary>
+                <div class="contact-option-body">
+                  <p>Precisa avaliar uma solução digital, integrar sistemas, automatizar processos ou escolher uma tecnologia? Conversamos sobre seu cenário e ajudamos a definir os caminhos possíveis.</p>
+                  <a href="#contact-channels" class="text-link" data-whatsapp-service="consulting" data-whatsapp-label="Solicitar consultoria pelo WhatsApp"><span class="contact-label">Conversar sobre consultoria</span> <span aria-hidden="true">↗</span></a>
+                </div>
+              </details>
             </div>
             <div class="contact-email">
               <span>E-mail comercial</span>
@@ -299,8 +317,8 @@
               <a href="https://www.instagram.com/kurologic_/" target="_blank" rel="noopener noreferrer">Instagram · @kurologic_ ↗</a>
             </div>
           </div>
-          <div class="contact-form" id="contact-channels">
-            <h3>Entre em contato</h3>
+          <div class="contact-form" id="contact-channels" tabindex="-1" aria-labelledby="contact-channels-title">
+            <h3 id="contact-channels-title">Entre em contato</h3>
             <p>Conte sobre seu projeto pelo Instagram ou pelo e-mail comercial. Nossa equipe dará continuidade ao atendimento.</p>
             <a class="btn-primary btn-full contact-channel-button" href="https://www.instagram.com/kurologic_/" target="_blank" rel="noopener noreferrer">Conversar pelo Instagram <span aria-hidden="true">↗</span></a>
             <a class="btn-secondary btn-full contact-channel-button" href="mailto:kurologicpa@gmail.com">E-mail comercial <span aria-hidden="true">↗</span></a>

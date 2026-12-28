@@ -284,6 +284,19 @@ p, dd { color: var(--kuro-text-secondary); }
 .contact-option-body { display: grid; gap: 12px; padding: 0 12px 18px 0; }
 .contact-option-body p { font-size: .9rem; }
 .contact-option-body .text-link { justify-self: start; font-size: .86rem; }
+.contact-channel-picker { min-width: 0; }
+.contact-channel-trigger { cursor: pointer; list-style: none; min-height: 32px; }
+.contact-channel-trigger::-webkit-details-marker { display: none; }
+.contact-channel-trigger::marker { content: ''; }
+.contact-channel-toggle { font: 500 1.05rem/1 var(--font-mono); transition: transform var(--transition-fast); }
+.contact-channel-picker[open] .contact-channel-toggle { transform: rotate(45deg); }
+.contact-channel-menu { display: grid; gap: 8px; width: min(100%, 380px); margin-top: 8px; padding: 12px; border: 1px solid var(--kuro-border-strong); border-radius: var(--radius-md); background: var(--kuro-surface); }
+.contact-channel-menu > p { font-size: .78rem; color: var(--kuro-text-secondary); margin-bottom: 2px; }
+.contact-channel-choice { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 9px 12px; border: 1px solid var(--kuro-border); border-radius: var(--radius-sm); background: var(--kuro-bg-elevated); font-size: .88rem; font-weight: 600; transition: background var(--transition-fast), border-color var(--transition-fast); }
+.contact-channel-choice > span:first-child { display: grid; min-width: 0; gap: 1px; }
+.contact-channel-choice small { font-size: .73rem; color: var(--kuro-text-secondary); font-weight: 400; overflow-wrap: anywhere; }
+.contact-channel-choice > span[aria-hidden] { flex-shrink: 0; color: var(--kuro-accent); }
+.contact-channel-choice:hover, .contact-channel-choice:focus-visible { border-color: var(--kuro-border-accent); background: var(--kuro-surface-hover); }
 .contact-email { display: grid; gap: 5px; margin-top: 28px; }
 .contact-email > span { font-size: .78rem; color: var(--kuro-text-muted); }
 .contact-email a { overflow-wrap: anywhere; font-size: .95rem; }

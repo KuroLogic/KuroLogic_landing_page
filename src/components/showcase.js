@@ -285,6 +285,7 @@ function initProductFlip(reducedMotion) {
 
     visual.removeAttribute('aria-hidden');
     visual.classList.add('kuro-product-flip');
+    if (hasGallery) visual.classList.add('has-gallery-flip');
     if (reducedMotion) visual.classList.add('kuro-product-reduced');
     visual.append(rotor, toggle);
 

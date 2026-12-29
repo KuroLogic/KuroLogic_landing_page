@@ -158,6 +158,10 @@
   overflow: visible;
 }
 
+.kuro-product-flip.has-gallery-flip.case-visual {
+  min-height: 360px;
+}
+
 .kuro-product-rotor {
   position: absolute;
   inset: 0;
@@ -206,18 +210,31 @@
 }
 
 .kuro-product-back-inner.has-gallery {
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
   padding: 10px 10px 8px;
   gap: 6px;
 }
 
 .kuro-product-back-inner.has-gallery .kuro-product-back-title {
-  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  font-size: clamp(1rem, 2.2vw, 1.15rem);
+  line-height: 1.15;
+  flex-shrink: 0;
 }
 
 .kuro-product-back-inner.has-gallery .kuro-product-back-subtitle {
   margin: 0;
   font-size: .72rem;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+
+.kuro-product-back-inner.has-gallery .kuro-product-pipeline {
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .kuro-product-back-inner.has-gallery .kuro-product-pipeline li {
@@ -227,9 +244,10 @@
 
 .kuro-product-gallery {
   width: 100%;
-  flex: 1;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) 40px;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   gap: 6px;
   margin-top: 2px;
 }
@@ -237,7 +255,8 @@
 .kuro-product-gallery-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 8.5;
+  flex: 1 1 auto;
+  min-height: 120px;
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--kuro-border-strong);
@@ -257,7 +276,7 @@
   bottom: 6px;
   padding: 2px 8px;
   border-radius: var(--radius-pill);
-  background: rgba(6, 5, 26, .82);
+  background: rgba(6, 5, 26, .84);
   border: 1px solid var(--kuro-border-accent);
   font-family: var(--font-mono);
   font-size: .62rem;
@@ -268,6 +287,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+  height: 44px;
+  flex-shrink: 0;
 }
 
 .kuro-product-thumb {
@@ -390,6 +411,10 @@
 
   .kuro-product-flip.case-visual {
     height: 248px;
+  }
+
+  .kuro-product-flip.has-gallery-flip.case-visual {
+    height: 368px;
   }
 }
 

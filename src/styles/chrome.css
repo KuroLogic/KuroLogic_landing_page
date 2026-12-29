@@ -62,6 +62,14 @@ body { padding-top: var(--header-height); }
   -webkit-text-fill-color: transparent;
 }
 .footer-signature-cursor { -webkit-text-fill-color: var(--kuro-cyan); }
+/* Blink only the trailing underscore, keeping its space reserved like a terminal cursor. */
+@media (prefers-reduced-motion: no-preference) {
+  .brand-cursor, .footer-signature-cursor { animation: kuro-terminal-blink 1.2s step-end infinite; }
+  @keyframes kuro-terminal-blink {
+    0%, 100% { visibility: visible; }
+    50% { visibility: hidden; }
+  }
+}
 .site-footer :focus-visible { outline-color: #e1d8ff; }
 @media (max-width: 850px) {
   .main-nav { display: none; }

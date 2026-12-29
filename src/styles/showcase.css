@@ -161,6 +161,14 @@
 
 .kuro-product-flip.has-gallery-flip.case-visual {
   min-height: 360px;
+  transition: aspect-ratio .3s ease, min-height .3s ease, height .3s ease;
+  overflow-anchor: none;
+}
+
+/* Match the team portraits: keep the top and both sides fixed, expand below. */
+.kuro-product-flip.has-gallery-flip.is-flipped.case-visual:has(.kuro-product-gallery-stage.is-expanded) {
+  aspect-ratio: 1.1;
+  min-height: 490px;
 }
 
 .kuro-product-rotor {
@@ -262,6 +270,13 @@
   overflow: hidden;
   border: 1px solid var(--kuro-border-strong);
   background: #06051a;
+  cursor: zoom-in;
+  transition: border-color .3s ease;
+}
+
+.kuro-product-gallery-stage.is-expanded {
+  border-color: var(--kuro-border-accent);
+  cursor: zoom-out;
 }
 
 .kuro-product-gallery-stage img {
@@ -416,6 +431,10 @@
 
   .kuro-product-flip.has-gallery-flip.case-visual {
     height: 368px;
+  }
+
+  .kuro-product-flip.has-gallery-flip.is-flipped.case-visual:has(.kuro-product-gallery-stage.is-expanded) {
+    height: 490px;
   }
 }
 

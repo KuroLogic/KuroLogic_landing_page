@@ -228,7 +228,7 @@ function initProductFlip(reducedMotion) {
     const galleryHtml = hasGallery
       ? `
         <div class="kuro-product-gallery" aria-label="Outras capturas de ${meta.title}">
-          <div class="kuro-product-gallery-stage">
+          <div class="kuro-product-gallery-stage" tabindex="0">
             <img src="${meta.gallery[0].src}" alt="${meta.gallery[0].alt}" loading="lazy" decoding="async" />
             <span class="kuro-product-gallery-label">${meta.gallery[0].label}</span>
           </div>
@@ -254,6 +254,7 @@ function initProductFlip(reducedMotion) {
     `;
 
     if (hasGallery) {
+      back.inert = true;
       const stageImg = back.querySelector('.kuro-product-gallery-stage img');
       const stageLabel = back.querySelector('.kuro-product-gallery-label');
       const thumbs = [...back.querySelectorAll('.kuro-product-thumb')];
@@ -294,6 +295,7 @@ function initProductFlip(reducedMotion) {
       toggle.setAttribute('aria-pressed', String(flipped));
       front.setAttribute('aria-hidden', String(flipped));
       back.setAttribute('aria-hidden', String(!flipped));
+      if (hasGallery) back.inert = !flipped;
       toggle.querySelector('.kuro-product-toggle-caption').textContent = flipped ? 'Voltar' : 'Girar';
     });
   });

@@ -38,22 +38,22 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
     });
   }
 
-  // Expand the original portrait in its own column, never following the pointer.
+  // Expand image frames in their original column, never following the pointer.
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-  let activePortrait = null;
-  const dismissPortraits = () => {
-    activePortrait?.classList.remove('is-expanded');
-    activePortrait = null;
+  let activeFrame = null;
+  const dismissImageFrames = () => {
+    activeFrame?.classList.remove('is-expanded');
+    activeFrame = null;
   };
-  document.querySelectorAll('.portrait-frame').forEach((frame) => {
+  document.querySelectorAll('.portrait-frame, .kuro-product-gallery-stage').forEach((frame) => {
     const reveal = () => {
-      if (activePortrait === frame) return;
-      dismissPortraits();
+      if (activeFrame === frame) return;
+      dismissImageFrames();
       frame.classList.add('is-expanded');
-      activePortrait = frame;
+      activeFrame = frame;
     };
     const dismiss = () => {
-      if (activePortrait === frame) dismissPortraits();
+      if (activeFrame === frame) dismissImageFrames();
     };
     frame.addEventListener('pointerenter', (event) => {
       if (finePointer.matches && event.pointerType !== 'touch') reveal();
@@ -64,9 +64,9 @@ export function initInteractions({ submitBriefingFn = submitBriefing, whatsappNu
     });
     frame.addEventListener('blur', dismiss);
   });
-  window.addEventListener('resize', dismissPortraits);
+  window.addEventListener('resize', dismissImageFrames);
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') dismissPortraits();
+    if (event.key === 'Escape') dismissImageFrames();
   });
 
   const form = document.getElementById('contact-form');

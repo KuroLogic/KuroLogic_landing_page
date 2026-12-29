@@ -152,6 +152,7 @@
 }
 
 .kuro-product-flip.case-visual {
+  width: 100%;
   min-height: 248px;
   padding: 0;
   perspective: 900px;
@@ -266,7 +267,7 @@
 .kuro-product-gallery-stage img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 

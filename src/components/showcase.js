@@ -152,6 +152,45 @@ const PRODUCT_FLIPS = {
     title: 'Arquibancada 3D',
     subtitle: 'Exploração 3D de estádio e escolha de setores',
     steps: ['Explorar 3D', 'Ver do setor', 'Escolher setor'],
+    gallery: [
+      {
+        src: './arquibancada-3d-cativas-dia.jpg',
+        label: 'Cadeiras Cativas · Dia',
+        alt: 'Vista do setor Cadeiras Cativas no modo dia no Arquibancada 3D.',
+      },
+      {
+        src: './arquibancada-3d-central-noite.jpg',
+        label: 'Arquibancada Central · Noite',
+        alt: 'Vista do setor Arquibancada Central no modo noite no Arquibancada 3D.',
+      },
+      {
+        src: './arquibancada-3d-aerea-noite.jpg',
+        label: 'Vista Aérea · Noite',
+        alt: 'Vista aérea noturna do Estádio Banpará Curuzu em 3D.',
+      },
+    ],
+  },
+  'theatro-da-paz-3d': {
+    title: 'Theatro da Paz 3D',
+    subtitle: '749 lugares, da plateia ao paraíso em 3D',
+    steps: ['Fachada 3D', 'Escolher setor', 'Ver do palco'],
+    gallery: [
+      {
+        src: './theatro-da-paz-sala.jpg',
+        label: 'Sala 3D · Setores',
+        alt: 'Vista superior da sala do Theatro da Paz em 3D com a lista de setores.',
+      },
+      {
+        src: './theatro-da-paz-plateia.jpg',
+        label: 'Plateia A11 · Palco',
+        alt: 'Vista real do palco a partir da poltrona A11 na Plateia do Theatro da Paz em 3D.',
+      },
+      {
+        src: './theatro-da-paz-3d.jpg',
+        label: 'Fachada 3D · Dia',
+        alt: 'Fachada tridimensional do Theatro da Paz em modo dia.',
+      },
+    ],
   },
 };
 
@@ -185,13 +224,55 @@ function initProductFlip(reducedMotion) {
     const pipelineHtml = meta.steps.length
       ? `<ol class="kuro-product-pipeline">${meta.steps.map((step) => `<li>${step}</li>`).join('')}</ol>`
       : '';
+    const hasGallery = Array.isArray(meta.gallery) && meta.gallery.length > 0;
+    const galleryHtml = hasGallery
+      ? `
+        <div class="kuro-product-gallery" aria-label="Outras capturas de ${meta.title}">
+          <div class="kuro-product-gallery-stage">
+            <img src="${meta.gallery[0].src}" alt="${meta.gallery[0].alt}" loading="lazy" decoding="async" />
+            <span class="kuro-product-gallery-label">${meta.gallery[0].label}</span>
+          </div>
+          <div class="kuro-product-gallery-thumbs" role="group" aria-label="Selecionar captura de ${meta.title}">
+            ${meta.gallery
+              .map(
+                (item, idx) => `
+                  <button type="button" class="kuro-product-thumb${idx === 0 ? ' is-active' : ''}" data-gallery-index="${idx}" aria-label="Ver ${item.label}" aria-pressed="${idx === 0 ? 'true' : 'false'}">
+                    <img src="${item.src}" alt="" loading="lazy" decoding="async" />
+                  </button>`
+              )
+              .join('')}
+          </div>
+        </div>`
+      : '';
     back.innerHTML = `
-      <div class="kuro-product-back-inner">
+      <div class="kuro-product-back-inner${hasGallery ? ' has-gallery' : ''}">
         <p class="kuro-product-back-title">${meta.title}</p>
         <p class="kuro-product-back-subtitle">${meta.subtitle}</p>
         ${pipelineHtml}
+        ${galleryHtml}
       </div>
     `;
+
+    if (hasGallery) {
+      const stageImg = back.querySelector('.kuro-product-gallery-stage img');
+      const stageLabel = back.querySelector('.kuro-product-gallery-label');
+      const thumbs = [...back.querySelectorAll('.kuro-product-thumb')];
+      thumbs.forEach((btn) => {
+        btn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          const item = meta.gallery[Number(btn.dataset.galleryIndex)];
+          if (!item) return;
+          stageImg.src = item.src;
+          stageImg.alt = item.alt;
+          stageLabel.textContent = item.label;
+          thumbs.forEach((other) => {
+            const active = other === btn;
+            other.classList.toggle('is-active', active);
+            other.setAttribute('aria-pressed', String(active));
+          });
+        });
+      });
+    }
 
     rotor.append(front, back);
     const toggle = document.createElement('button');

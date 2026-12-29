@@ -205,6 +205,96 @@
   padding: 12px 8px;
 }
 
+.kuro-product-back-inner.has-gallery {
+  align-content: start;
+  padding: 10px 10px 8px;
+  gap: 6px;
+}
+
+.kuro-product-back-inner.has-gallery .kuro-product-back-title {
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+}
+
+.kuro-product-back-inner.has-gallery .kuro-product-back-subtitle {
+  margin: 0;
+  font-size: .72rem;
+}
+
+.kuro-product-back-inner.has-gallery .kuro-product-pipeline li {
+  padding: 3px 6px;
+  font-size: .62rem;
+}
+
+.kuro-product-gallery {
+  width: 100%;
+  flex: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 40px;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.kuro-product-gallery-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 8.5;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--kuro-border-strong);
+  background: #06051a;
+}
+
+.kuro-product-gallery-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.kuro-product-gallery-label {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(6, 5, 26, .82);
+  border: 1px solid var(--kuro-border-accent);
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  color: var(--kuro-lavender);
+}
+
+.kuro-product-gallery-thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.kuro-product-thumb {
+  padding: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1.5px solid var(--kuro-border);
+  background: #06051a;
+  cursor: pointer;
+  opacity: .68;
+  transition: opacity 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.kuro-product-thumb:hover,
+.kuro-product-thumb.is-active {
+  opacity: 1;
+  border-color: var(--kuro-lavender);
+  box-shadow: 0 0 12px rgba(167, 139, 250, .35);
+}
+
+.kuro-product-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .kuro-product-back-title {
   margin: 0;
   font-family: var(--font-display);
